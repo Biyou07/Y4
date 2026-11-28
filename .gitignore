@@ -55,3 +55,6 @@ wheels/
 kenlm/
 *.arpa
 .~lock.*#
+
+# Team repositories
+S7/NLP/PROJECT/nlp-project16-dataset/
