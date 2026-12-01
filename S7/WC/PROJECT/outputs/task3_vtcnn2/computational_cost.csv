@@ -1,0 +1,14 @@
+,value
+parameters_total,1477211
+parameters_trainable,1477211
+parameter_memory_MB_fp32,5.909
+weights_file_size_MB,17.767
+MACs_per_frame,17772928
+FLOPs_per_frame_(2xMACs),35545856
+epochs_run,60
+best_epoch,50
+training_time_total_s,1029.39
+avg_epoch_time_s,17.153
+inference_latency_batch1_ms,1.359
+inference_throughput_batch1024_samples_per_s,31776.1
+hardware,Tesla T4
