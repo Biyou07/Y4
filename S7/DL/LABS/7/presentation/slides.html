@@ -1,0 +1,783 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Lab 7 – Predicting Bank Marketing Success</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&amp;family=Inter:wght@400;600&amp;display=swap">
+<style>@page { size: 1920px 1080px; margin: 0 }
+* { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact }
+body { font: 32px/1.2 sans-serif }
+body > section { width: 1920px !important; height: 1080px !important; overflow: hidden; box-sizing: border-box !important; position: relative; isolation: isolate; break-after: page }
+.rise { animation: none !important } aside, section[hidden] { display: none !important }
+table { width: 100%; border-collapse: separate; border-spacing: 0; border: solid #0003; border-width: 2px 0 0 2px }
+th, td { padding: .35em .6em; text-align: left; border: solid #0003; border-width: 0 2px 2px 0 }</style>
+<link rel="stylesheet" href="deck.css">
+<section id="cover" class="dark" style="justify-content:space-between;">
+<div class="head">
+<p class="eyebrow">ENSIA · Deep Learning · Lab 7</p>
+</div>
+<div class="col" style="gap:32px;">
+<h1 style="width:1500px;">Who will open a term deposit?</h1>
+<p class="lead" style="color:#B9C2D3; width:1300px;">An end-to-end neural network for prioritising a bank’s telephone marketing campaign: from raw data to a business recommendation.</p>
+</div>
+<div class="row" style="gap:96px;">
+<div class="stat"><p class="n">45,211</p><p class="l">client records</p></div>
+<div class="stat"><p class="n acc">11.7%</p><p class="l">actually subscribed</p></div>
+<div class="stat"><p class="n">52%</p><p class="l">of subscribers found on test,<br>calling only 13.7% of clients</p></div>
+</div>
+<aside>Today I’ll walk through the whole pipeline: what the data looks like, the preprocessing decisions, two baselines, how I designed the neural network step by step, how I handled class imbalance, the final test result, and what I’d recommend to the bank.</aside>
+</section>
+<section id="roadmap">
+<div class="head">
+<p class="eyebrow">The mission</p>
+<h2>Help the marketing team decide whom to call</h2>
+</div>
+<p class="lead" style="width:1500px;">A Portuguese bank sells term deposits by phone. Calls cost agent time, and most clients say no. Goal: score every client <i>before</i> the call so the bank can prioritise.</p>
+<div class="cards c4" style="margin-top:20px;">
+<div class="card rise" style="--i:0;"><p class="k">Part I–II</p><h3>Explore &amp; prepare</h3><p>Understand the data, pick leak-free features, encode, split, scale.</p></div>
+<div class="card rise" style="--i:1;"><p class="k">Part III</p><h3>Baselines</h3><p>Majority class and logistic regression set the bar to beat.</p></div>
+<div class="card rise" style="--i:2;"><p class="k">Part IV</p><h3>Neural network</h3><p>Architecture, activation, optimiser, regularisation, then class imbalance.</p></div>
+<div class="card blue rise" style="--i:3;"><p class="k">Part V</p><h3>Test &amp; decide</h3><p>One look at the held-out test set, then a business recommendation.</p></div>
+</div>
+<aside>The key constraint shaping everything: the model must work before the call is placed. That drives the feature selection decision you’ll see in a moment.</aside>
+</section>
+<section id="data" class="alt">
+<div class="head">
+<p class="eyebrow">Part I · The dataset</p>
+<h2>Clean on the surface, imbalanced underneath</h2>
+</div>
+<div class="row" style="gap:72px;">
+<div class="col" style="width:820px; gap:36px;">
+<div class="row" style="gap:64px;">
+<div class="stat"><p class="n">45,211</p><p class="l">rows, 0 duplicates,<br>0 NaN values</p></div>
+<div class="stat"><p class="n">16</p><p class="l">inputs: 7 numeric,<br>9 categorical</p></div>
+</div>
+<div class="row" style="gap:64px;">
+<div class="stat"><p class="n acc">11.7%</p><p class="l">subscribed (5,289)</p></div>
+<div class="stat"><p class="n acc">7.55 : 1</p><p class="l">no-to-yes ratio</p></div>
+</div>
+<div class="note"><p><b>Hidden missing values:</b> “unknown” in poutcome (81.8%), contact (28.8%), education (4.1%), job (0.6%).</p></div>
+</div>
+<img class="fig" src="img/32d63851b8fcdade111cf57216c24fb4.png" alt="Bar chart of target classes: 39,922 no versus 5,289 yes" style="width:760px; height:500px;">
+</div>
+<aside>No NaNs, but “unknown” is used as a placeholder. For poutcome, unknown almost always means the client was never contacted before, so it’s a meaningful state rather than random noise. The real issue is the imbalance: roughly 1 subscriber for every 8 non-subscribers.</aside>
+</section>
+<section id="eda-cat">
+<div class="head">
+<p class="eyebrow">Part I · Categorical signals (1/3)</p>
+<h2>Past success and timing matter most</h2>
+</div>
+<div class="pair">
+<div class="panel"><img class="fig" src="img/4696bbc86585c21d04663940aac31e5f.png" alt="Subscription rate by previous outcome: success 64.7%, other 16.7%, failure 12.6%, unknown 9.2%">
+<p class="cap">A previous success converts at <b>64.7%</b>, against 9.2% when unknown. Strongest pre-call signal.</p></div>
+<div class="panel"><img class="fig" src="img/1b4f88dd2d9fb8959a13bfb4bac94436.png" alt="Subscription rate by month: March 52%, December 47%, September 46%, May 7%">
+<p class="cap">March, December, September and October exceed 40%. May has 30% of all calls but only <b>6.7%</b>.</p></div>
+</div>
+<aside>I ranked categorical features by the spread between their best and worst category conversion rates. Previous outcome has a 55.6-point spread and month 45.3 points. May looks saturated: the most calls and the worst rate.</aside>
+</section>
+<section id="eda-cat2">
+<div class="head">
+<p class="eyebrow">Part I · Categorical signals (2/3)</p>
+<h2>Job and contact channel also separate clients</h2>
+</div>
+<div class="pair">
+<div class="panel"><img class="fig" src="img/dface4aeaca992202635d11ba095eacc.png" alt="Subscription rate by job: student 28.7%, retired 22.8%, down to blue-collar 7.3%">
+<p class="cap">Students (<b>28.7%</b>) and retirees (22.8%) convert 3–4× more than blue-collar workers (7.3%).</p></div>
+<div class="panel"><img class="fig" src="img/c84c541958ac463dd99efc34911ed6a8.png" alt="Subscription rate by contact type: cellular 14.9%, telephone 13.4%, unknown 4.1%">
+<p class="cap">Cellular (<b>14.9%</b>) and telephone (13.4%) are close; an unknown channel converts at only 4.1%.</p></div>
+</div>
+<aside>Job has a 21.4-point spread between best and worst category. For contact type, the main difference is between a recorded channel and an unknown one.</aside>
+</section>
+<section id="eda-cat3" style="gap:24px;">
+<div class="head">
+<p class="eyebrow">Part I · Categorical signals (3/3)</p>
+<h2>Existing debt roughly halves conversion</h2>
+</div>
+<div class="pair">
+<div class="panel"><img class="fig" src="img/7532775b79660743d4fd21d8293ac005.png" alt="Subscription rate by housing loan: no 16.7%, yes 7.7%">
+<p class="cap">No housing loan: <b>16.7%</b>. With a housing loan: 7.7%.</p></div>
+<div class="panel"><img class="fig" src="img/1e71572bc497f820a7ea27fa8bcf72a4.png" alt="Subscription rate by personal loan: no 12.7%, yes 6.7%">
+<p class="cap">No personal loan: <b>12.7%</b>. With a personal loan: 6.7%.</p></div>
+</div>
+<div class="note"><p>Likely reading: clients repaying debt have less spare money to lock into a term deposit.</p></div>
+<aside>Both loan types point the same way: existing financial commitments reduce the capacity to save.</aside>
+</section>
+<section id="eda-num" class="alt">
+<div class="head">
+<p class="eyebrow">Part I · Numerical signals (1/2)</p>
+<h2>Duration separates the classes, balance barely</h2>
+</div>
+<div class="pair">
+<div class="panel"><img class="fig" src="img/66abcd218cba8d9abf321ed17c6fb9f5.png" alt="Box plot of call duration: median 164 seconds for no, 426 seconds for yes">
+<p class="cap">Best predictor (r = +0.395), but only known <b>after</b> the call.</p></div>
+<div class="panel"><img class="fig" src="img/b1cce2f43c2de5d71251c5d866529c48.png" alt="Box plot of positive balances: median 616 euros for no, 916 euros for yes, heavy overlap">
+<p class="cap">Subscribers hold more, but the boxes overlap heavily. Very skewed (8.36), from −8,019 € to 102,127 €.</p></div>
+</div>
+<aside>Duration: subscribers’ median call is 426 seconds against 164 — a great signal, but it is a leak, because you cannot know call length before dialling. The balance plot shows positive balances only, on a log scale; over all clients the medians are 733 € for subscribers and 417 € for the others. Its heavy skew motivates the log transform later.</aside>
+</section>
+<section id="eda-num2" class="alt">
+<div class="head">
+<p class="eyebrow">Part I · Numerical signals (2/2)</p>
+<h2>Repeated calls tire clients; age is non-linear</h2>
+</div>
+<div class="pair">
+<div class="panel"><img class="fig" src="img/5e6ba7d05967dd51dcf2ce35eb547015.png" alt="Conversion by number of calls falls from 14.6% on the first call to 5.8% at six or more">
+<p class="cap">Call fatigue: <b>14.6%</b> with one call, 11.2% with 2–3, 5.8% with 6 or more.</p></div>
+<div class="panel"><img class="fig" src="img/b7434a2d84806c1d70a78bd83552e719.png" alt="Age density by outcome: subscribers are more common under 30 and over 60">
+<p class="cap">U-shaped: under 30 and over 60 convert most (35–50 only 9.5%). Linear r = 0.025.</p></div>
+</div>
+<aside>The number of calls shows diminishing returns. Age has almost no linear correlation with the target, yet the density curves clearly differ at both ends of the age range.</aside>
+</section>
+<section id="paradox" class="dark" style="justify-content:center; gap:48px;">
+<p class="eyebrow">Why accuracy is the wrong metric</p>
+<h1 style="width:1600px; font-size:110px;">Saying “no” to everyone is 88.3% accurate — and finds zero subscribers.</h1>
+<p class="lead" style="color:#B9C2D3; width:1400px;">So every model is judged on precision, recall and F1 for the positive class, plus threshold-free ROC-AUC and PR-AUC.</p>
+<aside>This is the accuracy paradox. With 88% negatives, accuracy rewards ignoring the minority class. From here on, I report precision, recall and F1 for the “yes” class, and ROC-AUC and PR-AUC, which don’t depend on picking a threshold.</aside>
+</section>
+<section id="features">
+<div class="head">
+<p class="eyebrow">Part II · Feature selection</p>
+<h2>Drop duration, keep the other 15</h2>
+</div>
+<div class="row" style="gap:56px;">
+<div class="callout" style="width:640px;">
+<p style="font-size:24px; font-weight:600; letter-spacing:3px; color:#F0A462;">DROPPED · TARGET LEAKAGE</p>
+<h3 style="color:#E9ECF2; font-size:44px; margin:12px 0 16px;">duration</h3>
+<p>Call length is an outcome of the call, not a client attribute. Duration 0 means never reached; a long call means the client was already agreeing.</p>
+<p style="margin-top:16px;">Keeping it would inflate offline scores and fail in real pre-call targeting.</p>
+</div>
+<table class="grow">
+<tr class="hd"><th style="width:34%;">Group</th><th>Kept features</th></tr>
+<tr><td>Demographics</td><td>age, job, marital, education</td></tr>
+<tr><td>Finances</td><td>default, balance, housing, loan</td></tr>
+<tr><td>Contact &amp; timing</td><td>contact, day, month</td></tr>
+<tr><td>History</td><td>campaign, pdays, previous, poutcome</td></tr>
+</table>
+</div>
+<aside>The lab asks us to think about availability in a real prediction scenario. Everything except duration is known before dialling. Campaign is borderline, but it’s the number of contacts so far in this campaign, so the bank knows it when planning the next call.</aside>
+</section>
+<section id="pipeline" class="alt">
+<div class="head">
+<p class="eyebrow">Part II · Encoding &amp; scaling (1/2)</p>
+<h2>15 raw columns become 51 numeric features</h2>
+</div>
+<table style="font-size:26px;">
+<tr class="hd"><th style="width:17%;">Group</th><th style="width:25%;">Columns</th><th style="width:20%;">Transform</th><th style="width:31%;">Why</th><th style="width:7%; text-align:right;">Out</th></tr>
+<tr><td>Skewed numbers</td><td>balance, campaign, pdays, previous</td><td>log1p, then standardise</td><td>Long right tails (skew 2.6 to 41.9) would dominate the gradients</td><td style="text-align:right;">4</td></tr>
+<tr><td>Age</td><td>age</td><td>standardise only</td><td>Nearly symmetric already (skew 0.68)</td><td style="text-align:right;">1</td></tr>
+<tr><td>Calendar</td><td>day, month</td><td>sine and cosine</td><td>Time is circular: 31 is next to 1, December next to January</td><td style="text-align:right;">4</td></tr>
+<tr><td>Categories</td><td>job (12), marital (3), education (4), contact (3), month (12), poutcome (4)</td><td>one-hot</td><td>No natural order, so integer codes would invent one</td><td style="text-align:right;">38</td></tr>
+<tr><td>Yes / no</td><td>default, housing, loan, pdays_contacted</td><td>map to 1 / 0</td><td>Two values need only one column</td><td style="text-align:right;">4</td></tr>
+<tr class="win"><td><b>Total</b></td><td></td><td></td><td></td><td style="text-align:right;"><b>51</b></td></tr>
+</table>
+<p class="cap">Month appears twice on purpose: sin/cos keeps the order of the year, one-hot lets each month have its own effect.</p>
+<aside>Walk through the table row by row. Standardising means subtracting the mean and dividing by the standard deviation, so every numeric input is on a comparable scale and gradient descent behaves well. Month conversion rates jump a lot from one month to the next, which a smooth sine wave alone cannot express, hence the one-hot columns as well.</aside>
+</section>
+<section id="pipeline2">
+<div class="head">
+<p class="eyebrow">Part II · Cleaning &amp; leakage (2/2)</p>
+<h2>How the tricky values are handled</h2>
+</div>
+<div class="cards c2">
+<div class="card"><p class="k">Log transform</p><h3>sign(x) · log(1 + |x|)</h3><p>The sign keeps overdrafts negative. 102,127 € → 11.5 · 448 € → 6.1 · −8,019 € → −9.0. Outliers are squeezed, not clipped or deleted.</p></div>
+<div class="card"><p class="k">Cyclical encoding</p><h3>sin(2πt/T) and cos(2πt/T)</h3><p>Day 31 → (0.00, 1.00) and day 1 → (0.20, 0.98): neighbours. As raw numbers they would be 30 apart. T = 31 for days, 12 for months.</p></div>
+<div class="card"><p class="k">pdays = −1 and “unknown”</p><h3>Meaningful, not garbage</h3><p>−1 means “never contacted”: new flag pdays_contacted, then −1 becomes 0. “unknown” stays a category, since dropping it would delete over 80% of rows.</p></div>
+<div class="card blue"><p class="k">No leakage</p><h3>Fit on train, apply to all</h3><p>Means, standard deviations and category lists come from the training set only. Log and sin/cos work row by row. Unseen categories are ignored.</p></div>
+</div>
+<aside>Only 18% of clients were contacted before, so for most rows pdays was minus one, which a model would otherwise read as a real number of days. After preprocessing there are no missing values and every feature lies between about minus 3.7 and 10.</aside>
+</section>
+<section id="split">
+<div class="head">
+<p class="eyebrow">Part II · Splitting</p>
+<h2>Stratified 70 / 15 / 15, fitted on train only</h2>
+</div>
+<table>
+<tr class="hd"><th style="width:28%;">Subset</th><th style="text-align:right;">Rows × features</th><th style="text-align:right;">Subscribers</th><th style="text-align:right;">Rate</th><th style="text-align:right;">95% margin</th></tr>
+<tr><td>Train</td><td style="text-align:right;">31,647 × 51</td><td style="text-align:right;">3,702</td><td style="text-align:right;">11.70%</td><td style="text-align:right;">–</td></tr>
+<tr><td>Validation</td><td style="text-align:right;">6,782 × 51</td><td style="text-align:right;">794</td><td style="text-align:right;">11.71%</td><td style="text-align:right;">±0.77%</td></tr>
+<tr><td>Test (held out)</td><td style="text-align:right;">6,782 × 51</td><td style="text-align:right;">793</td><td style="text-align:right;">11.69%</td><td style="text-align:right;">±0.76%</td></tr>
+</table>
+<div class="row" style="gap:28px; margin-top:12px;">
+<div class="card grow"><p class="k">Why 15%?</p><p>SE = √(p(1−p)/n) ≈ 0.39% at n = 6,782 → margin under 1%, while 70% still trains the network.</p></div>
+<div class="card blue grow"><p class="k">Rule</p><p>The test set is touched exactly once, after model, hyperparameters and threshold are frozen.</p></div>
+</div>
+<aside>Two-stage stratified split preserves the 11.7% rate in all three sets. I justified the 15% size with the standard error of a proportion: about 793 positives per evaluation set gives a margin of error below one percentage point.</aside>
+</section>
+<section id="baseline" class="alt">
+<div class="head">
+<p class="eyebrow">Part III · Baselines (validation set)</p>
+<h2>Logistic regression misses 82% of subscribers</h2>
+</div>
+<table>
+<tr class="hd"><th style="width:40%;">Model</th><th style="text-align:right;">Accuracy</th><th style="text-align:right;">Precision</th><th style="text-align:right;">Recall</th><th style="text-align:right;">F1</th></tr>
+<tr><td>Majority class (always “no”)</td><td style="text-align:right;">88.29%</td><td style="text-align:right;">0.00%</td><td style="text-align:right;">0.00%</td><td style="text-align:right;">0.000</td></tr>
+<tr><td>Logistic regression (SAG, τ = 0.5)</td><td style="text-align:right;">89.25%</td><td style="text-align:right;">64.71%</td><td style="text-align:right;">18.01%</td><td style="text-align:right;">0.282</td></tr>
+</table>
+<div class="cards c3" style="margin-top:12px;">
+<div class="card"><p class="k">Imbalance</p><p>88% of the gradient comes from “no” rows, pushing scores below 0.5. Only 143 of 794 subscribers found.</p></div>
+<div class="card"><p class="k">Linearity</p><p>One flat hyperplane can’t learn interactions between features unless we build them by hand.</p></div>
+<div class="card blue"><p class="k">The bar</p><p>The network must clearly beat <b>18% recall</b> and <b>F1 0.28</b> to justify its complexity.</p></div>
+</div>
+<aside>Logistic regression is only 1 point more accurate than the dummy. Its precision is decent — when it says yes, it’s right 65% of the time — but it rarely says yes: predicted positive rate is 3.3% against a true rate of 11.7%.</aside>
+</section>
+<section id="metrics">
+<div class="head">
+<p class="eyebrow">Understanding the metrics (1/3) · made-up example</p>
+<h2>First: what happens at one threshold?</h2>
+</div>
+<p class="lead">The model gives each client a score; we call everyone above a threshold. Take <b>1,000 clients: 117 would subscribe, 883 would not.</b></p>
+<table style="font-size:28px;">
+<tr class="hd"><th style="width:20%;">Threshold</th><th style="text-align:right;">Calls made</th><th style="text-align:right;">Subscribers caught</th><th style="text-align:right;">Recall</th><th style="text-align:right;">Precision</th><th style="text-align:right;">False positive rate</th></tr>
+<tr><td>Strict</td><td style="text-align:right;">40</td><td style="text-align:right;">30</td><td style="text-align:right;">30/117 = 26%</td><td style="text-align:right;">30/40 = 75%</td><td style="text-align:right;">10/883 = 1%</td></tr>
+<tr class="win"><td>Medium</td><td style="text-align:right;">150</td><td style="text-align:right;">70</td><td style="text-align:right;">70/117 = 60%</td><td style="text-align:right;">70/150 = 47%</td><td style="text-align:right;">80/883 = 9%</td></tr>
+<tr><td>Loose</td><td style="text-align:right;">400</td><td style="text-align:right;">95</td><td style="text-align:right;">95/117 = 81%</td><td style="text-align:right;">95/400 = 24%</td><td style="text-align:right;">305/883 = 35%</td></tr>
+</table>
+<div class="cards c3">
+<div class="card"><p class="k">Recall</p><p>Of all real subscribers, how many did we call?</p></div>
+<div class="card"><p class="k">Precision</p><p>Of all the people we called, how many subscribed?</p></div>
+<div class="card blue"><p class="k">False positive rate</p><p>Of all non-subscribers, how many did we call by mistake?</p></div>
+</div>
+<aside>Read the medium row aloud. We make 150 calls and 70 people subscribe. That is 70 of the 117 subscribers, so recall is 60 percent. 70 successes out of 150 calls is a precision of 47 percent. We wrongly called 80 of the 883 non-subscribers, so the false positive rate is 9 percent. Loosening the threshold catches more subscribers but wastes more calls. These numbers are invented to explain the idea.</aside>
+</section>
+<section id="metrics-roc" class="alt">
+<div class="head">
+<p class="eyebrow">Understanding the metrics (2/3) · made-up example</p>
+<h2>ROC-AUC: do subscribers score higher?</h2>
+</div>
+<div class="pair">
+<img class="fig" src="img/3e53c1d8d0c6736f1a26e537d47ee7cb.png" alt="Example ROC curve through the strict, medium and loose thresholds, with an area of about 0.81 against 0.5 for random guessing" style="width:960px; height:640px;">
+<div class="col grow" style="gap:24px;">
+<div class="card"><p class="k">How to build it</p><p>Each threshold is one dot: recall (up) against false positive rate (across). Join the dots and measure the area underneath.</p></div>
+<div class="callout"><p><b>In plain words:</b> pick one subscriber and one non-subscriber at random. ROC-AUC is how often the subscriber gets the higher score.</p></div>
+<div class="note"><p><b>0.5</b> = coin flip, <b>1.0</b> = always right. Our final model: <b>0.805</b> on validation, about 8 times in 10.</p></div>
+</div>
+</div>
+<aside>The three dots are the three rows of the previous table. A good model climbs steeply: it catches many subscribers before it bothers many non-subscribers. We use this number because it needs no threshold, so we can compare models before choosing one.</aside>
+</section>
+<section id="metrics-pr">
+<div class="head">
+<p class="eyebrow">Understanding the metrics (3/3) · made-up example</p>
+<h2>PR-AUC: how clean is the call list?</h2>
+</div>
+<div class="pair">
+<img class="fig" src="img/66b4e8223ca15ee5ee9745f98cc38d6c.png" alt="Example precision-recall curve falling from 75% precision to 11.7% as recall rises, above the random calling line" style="width:960px; height:640px;">
+<div class="col grow" style="gap:24px;">
+<div class="card"><p class="k">What it measures</p><p>Same thresholds, now precision (up) against recall (across). The area is roughly the average precision as we reach for more subscribers.</p></div>
+<div class="callout"><p><b>Why we need it too:</b> at “medium” only 9% of non-subscribers are called, which sounds great. Yet 80 of the 150 calls (53%) are wasted.</p></div>
+<div class="note"><p>Random calling scores <b>0.117</b>. Our final model: <b>0.465</b> on validation, about 4 times better.</p></div>
+</div>
+</div>
+<aside>With so many non-subscribers, the false positive rate stays small even when many calls fail. Precision shows that waste directly. So ROC-AUC tells us how well the model ranks clients overall, and PR-AUC tells us how useful that ranking is for finding the rare subscribers. We compare every model using these two numbers.</aside>
+</section>
+<section id="protocol">
+<div class="head">
+<p class="eyebrow">Part IV · Method</p>
+<h2>Change one factor at a time</h2>
+</div>
+<p class="lead" style="width:1500px;">Each phase keeps the previous winner fixed and varies one thing. Models are compared on validation ROC-AUC and PR-AUC, which don’t depend on a threshold.</p>
+<div class="cards" style="grid-template-columns:repeat(5, 1fr); gap:20px;">
+<div class="card rise" style="--i:0;"><p class="k">Phase 1</p><h3>Width &amp; depth</h3><p>48–144 units; 1–4 layers; funnel vs constant.</p></div>
+<div class="card rise" style="--i:1;"><p class="k">Phase 2</p><h3>Activation</h3><p>ReLU, ELU, Tanh with matching init.</p></div>
+<div class="card rise" style="--i:2;"><p class="k">Phase 3</p><h3>Optimiser</h3><p>SGD, momentum, RMSprop, Adam; 3 learning rates.</p></div>
+<div class="card rise" style="--i:3;"><p class="k">Phase 4</p><h3>Regularise</h3><p>L1 vs L2, λ sweep, BatchNorm, Dropout, early stopping.</p></div>
+<div class="card blue rise" style="--i:4;"><p class="k">Phase 5</p><h3>Imbalance</h3><p>5 strategies, then threshold tuning.</p></div>
+</div>
+<aside>Changing one hyperparameter at a time avoids confounding: if I changed the optimiser and the depth together, I wouldn’t know which one helped. The trade-off is that OFAT can miss interactions, which is one of the limitations I mention at the end. Starting defaults: ReLU, He-normal init, Adam.</aside>
+</section>
+<section id="width-loss">
+<div class="head">
+<p class="eyebrow">Phase 1 · One hidden layer: how wide? (1/4)</p>
+<h2>Every width overfits; 72 gets the lowest loss</h2>
+</div>
+<div class="pair">
+<div class="panel"><img class="fig" src="img/5829ffeb9d08c143dda3698d9c9b5dc8.png" alt="Training loss over 40 epochs for 48, 72, 96 and 144 neurons: wider layers reach lower loss">
+<p class="cap">More neurons push the <b>training</b> loss lower.</p></div>
+<div class="panel"><img class="fig" src="img/67fd2af458f968ed514acd1fbd65e601.png" alt="Validation loss over 40 epochs: 72 neurons reaches the lowest minimum, 144 rises fastest afterwards">
+<p class="cap">72 neurons reach the lowest <b>validation</b> loss (0.283). Then all rise, 144 fastest.</p></div>
+</div>
+<aside>The first question: with a single hidden layer, how many neurons? I tested 48, 72, 96 and 144, around the 51 input features, with no regularisation. Training loss keeps falling for bigger layers, but validation loss turns back up after about ten epochs, which is overfitting.</aside>
+</section>
+<section id="width-auc" class="alt">
+<div class="head">
+<p class="eyebrow">Phase 1 · One hidden layer: how wide? (2/4)</p>
+<h2>72 neurons reach the highest validation peak</h2>
+</div>
+<div class="pair">
+<div class="panel"><img class="fig" src="img/5233a3563930aef639dd03f9ca637e97.png" alt="Training ROC-AUC rises with width, up to about 0.86 for 144 neurons">
+<p class="cap">Wider layers fit the training data better (up to about 0.86).</p></div>
+<div class="panel"><img class="fig" src="img/cd6406e79915cb29e6f5af2861691250.png" alt="Validation ROC-AUC: 72 neurons peaks highest around epoch 8; 96 and 144 decline fastest">
+<p class="cap">72 peaks highest (about 0.802). 96 and 144 decline fastest.</p></div>
+</div>
+<aside>The same story with ROC-AUC. The gap between the training and validation curves grows with width. 72 neurons gives the best peak on validation.</aside>
+</section>
+<section id="width-l2">
+<div class="head">
+<p class="eyebrow">Phase 1 · One hidden layer: how wide? (3/4)</p>
+<h2>With L2, the four widths are nearly tied</h2>
+</div>
+<div class="pair">
+<div class="panel"><img class="fig" src="img/f51317c078fd44915c4b39093eb1339a.png" alt="Validation loss with L2: all four widths converge near 0.29 without rising">
+<p class="cap">L2 (λ = 10⁻³): all validation losses settle near 0.29 and stop rising.</p></div>
+<div class="panel"><img class="fig" src="img/91f35783d206317b3f3edf64ea1f8fbe.png" alt="Validation ROC-AUC with L2: 48 and 72 finish near 0.802, 144 trails">
+<p class="cap">48 and 72 finish highest, near 0.802; 144 trails.</p></div>
+</div>
+<aside>To check whether wide layers only lost because of overfitting, I repeated the experiment with an L2 penalty. The curves become very close, so extra neurons still bring no benefit.</aside>
+</section>
+<section id="width-pick" class="alt">
+<div class="head">
+<p class="eyebrow">Phase 1 · One hidden layer: how wide? (4/4)</p>
+<h2>Decision: 72 neurons</h2>
+</div>
+<table style="font-size:26px;">
+<tr class="hd"><th style="width:14%;">Neurons</th><th style="text-align:right;">Weights</th><th style="text-align:right;">Lowest val loss</th><th style="text-align:right;">ROC-AUC</th><th style="text-align:right;">F1</th><th style="text-align:right;">ROC-AUC (L2)</th><th style="text-align:right;">PR-AUC (L2)</th></tr>
+<tr><td>48</td><td style="text-align:right;">2,545</td><td style="text-align:right;">0.2850</td><td style="text-align:right;">0.7937</td><td style="text-align:right;">0.362</td><td style="text-align:right;">0.8021</td><td style="text-align:right;">0.4589</td></tr>
+<tr class="win"><td><b>72</b></td><td style="text-align:right;">3,817</td><td style="text-align:right;"><b>0.2830</b></td><td style="text-align:right;">0.7929</td><td style="text-align:right;"><b>0.382</b></td><td style="text-align:right;">0.8020</td><td style="text-align:right;">0.4618</td></tr>
+<tr><td>96</td><td style="text-align:right;">5,089</td><td style="text-align:right;">0.2844</td><td style="text-align:right;">0.7881</td><td style="text-align:right;">0.370</td><td style="text-align:right;">0.8007</td><td style="text-align:right;">0.4628</td></tr>
+<tr><td>144</td><td style="text-align:right;">7,633</td><td style="text-align:right;">0.2851</td><td style="text-align:right;">0.7833</td><td style="text-align:right;">0.356</td><td style="text-align:right;">0.7979</td><td style="text-align:right;">0.4631</td></tr>
+</table>
+<p class="small">ROC-AUC and F1 are measured at epoch 40 on the validation set.</p>
+<div class="cards c3">
+<div class="card"><p class="k">Best fit</p><p>Lowest validation loss, highest peak ROC-AUC and highest F1 without L2.</p></div>
+<div class="card"><p class="k">Easy to funnel</p><p>72 halves cleanly: 72 → 36 → 18 → 9 for the deeper networks next.</p></div>
+<div class="card blue"><p class="k">A close call</p><p>48 ends 0.001 higher in ROC-AUC, and with L2 the widths are almost equal.</p></div>
+</div>
+<aside>I chose 72. It is not a large win: the differences between widths are small. But 72 had the best validation loss, the best peak, and it divides neatly for the funnel architectures tested next.</aside>
+</section>
+<section id="arch-loss">
+<div class="head">
+<p class="eyebrow">Phase 1 · How deep? No regularisation (1/4)</p>
+<h2>Deeper networks memorise the training data</h2>
+</div>
+<div class="pair">
+<div class="panel"><img class="fig" src="img/ef1c072a023841b71eb706d33cc5e5c7.png" alt="Training loss without regularisation: the 4-layer constant network falls to about 0.12">
+<p class="cap">Training loss keeps falling; 4-layer constant width reaches <b>0.12</b>.</p></div>
+<div class="panel"><img class="fig" src="img/a9a9a4bffa4d54e7e56d6d9f3ffd6ca5.png" alt="Validation loss without regularisation: the 4-layer constant network climbs to about 0.76">
+<p class="cap">On validation the same network climbs to <b>0.76</b>. One layer stays almost flat.</p></div>
+</div>
+<aside>Now depth, from one to four layers, in two shapes: a funnel that halves the width at each layer, and a constant width. Without regularisation, the more capacity, the worse the overfitting.</aside>
+</section>
+<section id="arch-auc" class="alt">
+<div class="head">
+<p class="eyebrow">Phase 1 · How deep? No regularisation (2/4)</p>
+<h2>Memorising hurts ranking on new clients</h2>
+</div>
+<div class="pair">
+<div class="panel"><img class="fig" src="img/639deb8bf6bfde92a60ae6c9322f7b07.png" alt="Training ROC-AUC without regularisation climbs to about 0.97 for the 4-layer constant network">
+<p class="cap">Training ROC-AUC reaches about <b>0.97</b> for the biggest network.</p></div>
+<div class="panel"><img class="fig" src="img/35440cc78433e98c02d01b82fb648f9b.png" alt="Validation ROC-AUC without regularisation falls to 0.65 for the 4-layer constant network">
+<p class="cap">Validation falls to <b>0.65</b> for it, and to 0.732 for the 3-layer funnel.</p></div>
+</div>
+<aside>The network that looks best on training data is the worst on validation. All the deeper networks drift down after about five epochs.</aside>
+</section>
+<section id="arch-l2">
+<div class="head">
+<p class="eyebrow">Phase 1 · How deep? With L2 = 10⁻³ (3/4)</p>
+<h2>L2 removes the drift at every depth</h2>
+</div>
+<div class="pair">
+<div class="panel"><img class="fig" src="img/085d4070e79dde41ab7e2808d1ffe8fc.png" alt="Validation loss with L2: all seven architectures converge near 0.29">
+<p class="cap">All seven shapes converge near 0.29 with no late rise.</p></div>
+<div class="panel"><img class="fig" src="img/88d643ccb0d457f51ba6979794fe51e7.png" alt="Validation ROC-AUC with L2: the 3-layer funnel finishes highest">
+<p class="cap">The <b>3-layer funnel</b> finishes on top (0.8045).</p></div>
+</div>
+<aside>With weight decay the deeper networks become usable, and now the comparison between shapes is fair. Note the small scale on the right: the differences are within one percentage point.</aside>
+</section>
+<section id="arch" class="alt">
+<div class="head">
+<p class="eyebrow">Phase 1 · Architecture decision (4/4)</p>
+<h2>Pick: the 3-layer funnel 72 → 36 → 18</h2>
+</div>
+<table style="font-size:26px;">
+<tr class="hd"><th style="width:30%;">Hidden layers</th><th style="text-align:right;">Weights</th><th style="text-align:right;">ROC-AUC, no reg.</th><th style="text-align:right;">ROC-AUC, L2</th><th style="text-align:right;">PR-AUC, L2</th></tr>
+<tr><td>[72]</td><td style="text-align:right;">3,817</td><td style="text-align:right;">0.7929</td><td style="text-align:right;">0.8020</td><td style="text-align:right;">0.4618</td></tr>
+<tr><td>[72, 36] funnel</td><td style="text-align:right;">6,409</td><td style="text-align:right;">0.7698</td><td style="text-align:right;">0.8005</td><td style="text-align:right;">0.4634</td></tr>
+<tr><td>[72, 72] constant</td><td style="text-align:right;">9,073</td><td style="text-align:right;">0.7425</td><td style="text-align:right;">0.7989</td><td style="text-align:right;">0.4621</td></tr>
+<tr class="win"><td><b>[72, 36, 18] funnel</b></td><td style="text-align:right;">7,057</td><td style="text-align:right;">0.7320</td><td style="text-align:right;"><b>0.8045</b></td><td style="text-align:right;">0.4641</td></tr>
+<tr><td>[72, 72, 72] constant</td><td style="text-align:right;">14,329</td><td style="text-align:right;">0.7120</td><td style="text-align:right;">0.7988</td><td style="text-align:right;">0.4633</td></tr>
+<tr><td>[72, 36, 18, 9] funnel</td><td style="text-align:right;">7,219</td><td style="text-align:right;">0.7317</td><td style="text-align:right;">0.8015</td><td style="text-align:right;">0.4671</td></tr>
+<tr><td>[72, 72, 72, 72] constant</td><td style="text-align:right;">19,585</td><td style="text-align:right;">0.6527</td><td style="text-align:right;">0.8021</td><td style="text-align:right;">0.4577</td></tr>
+</table>
+<div class="note"><p>Best ROC-AUC and best F1 (0.343) with L2, using half the weights of [72, 72, 72]. The 4-layer funnel has a slightly higher PR-AUC.</p></div>
+<aside>The funnel compresses the information step by step and needs far fewer weights than the constant shape. The choice rests on ROC-AUC, F1 and size; the margins are small.</aside>
+</section>
+<section id="act-opt">
+<div class="head">
+<p class="eyebrow">Phases 2–3 · Activation &amp; optimiser</p>
+<h2>ReLU + He init, trained with Adam at 10⁻³</h2>
+</div>
+<div class="row" style="gap:48px;">
+<table class="grow" style="font-size:24px;">
+<tr class="hd"><th style="width:46%;">Activation (init)</th><th style="text-align:right;">Recall</th><th style="text-align:right;">F1</th><th style="text-align:right;">ROC-AUC</th></tr>
+<tr class="win"><td><b>ReLU (He)</b></td><td style="text-align:right;">22.9%</td><td style="text-align:right;">0.343</td><td style="text-align:right;">0.805</td></tr>
+<tr><td>ELU (He)</td><td style="text-align:right;">18.8%</td><td style="text-align:right;">0.297</td><td style="text-align:right;">0.790</td></tr>
+<tr><td>Tanh (Xavier)</td><td style="text-align:right;">19.5%</td><td style="text-align:right;">0.307</td><td style="text-align:right;">0.790</td></tr>
+</table>
+<table class="grow" style="font-size:24px;">
+<tr class="hd"><th style="width:46%;">Optimiser</th><th style="text-align:right;">Val loss</th><th style="text-align:right;">ROC-AUC</th><th style="text-align:right;">PR-AUC</th></tr>
+<tr><td>SGD (10⁻²)</td><td style="text-align:right;">0.409</td><td style="text-align:right;">0.791</td><td style="text-align:right;">0.442</td></tr>
+<tr><td>SGD + momentum</td><td style="text-align:right;">0.296</td><td style="text-align:right;">0.803</td><td style="text-align:right;">0.461</td></tr>
+<tr><td>RMSprop (10⁻³)</td><td style="text-align:right;">0.303</td><td style="text-align:right;">0.797</td><td style="text-align:right;">0.459</td></tr>
+<tr class="win"><td><b>Adam (10⁻³)</b></td><td style="text-align:right;">0.292</td><td style="text-align:right;">0.805</td><td style="text-align:right;">0.464</td></tr>
+</table>
+</div>
+<div class="cards c3">
+<div class="card"><p class="k">Init matches activation</p><p>He (Var = 2/n) for ReLU and ELU; Xavier for symmetric Tanh to avoid saturation.</p></div>
+<div class="card"><p class="k">RMSprop trade-off</p><p>Higher F1 at τ = 0.5 (0.359), but worse loss and ranking. Ranking matters more.</p></div>
+<div class="card"><p class="k">Learning rate</p><p>Adam 10⁻² overshoots (0.786); 10⁻⁴ under-converges (loss 0.320). 10⁻³ wins.</p></div>
+</div>
+<aside>The architecture is now fixed at 72-36-18 with L2 1e-3. ReLU beat ELU and Tanh on recall, F1, ROC-AUC, PR-AUC and validation loss. For the optimiser, plain SGD converges slowly; momentum closes most of the gap; Adam gives the lowest validation loss and the best ranking metrics. I preferred ROC-AUC and PR-AUC over F1 at 0.5, because I tune the threshold later anyway.</aside>
+</section>
+<section id="reg-loss">
+<div class="head">
+<p class="eyebrow">Phase 4 · Regularisation (1/3)</p>
+<h2>BatchNorm without Dropout overfits fast</h2>
+</div>
+<div class="pair">
+<div class="panel"><img class="fig" src="img/36ffb90a7e0e8aa377c8c4283402fc6f.png" alt="Training loss: BatchNorm without Dropout falls fastest and stops at epoch 13">
+<p class="cap">Without Dropout, BatchNorm fits the training data very quickly.</p></div>
+<div class="panel"><img class="fig" src="img/772d43d930e693ef9bb39afe5da97d49.png" alt="Validation loss: the two runs without Dropout turn upward and stop at epoch 13">
+<p class="cap">Their validation loss turns upward; early stopping halts at <b>epoch 13</b>.</p></div>
+</div>
+<aside>Here I combine batch normalisation, lighter L2, Dropout and early stopping. Early stopping watches validation PR-AUC with a patience of ten epochs and restores the best weights.</aside>
+</section>
+<section id="reg-auc" class="alt">
+<div class="head">
+<p class="eyebrow">Phase 4 · Regularisation (2/3)</p>
+<h2>Dropout keeps training stable for longer</h2>
+</div>
+<div class="pair">
+<div class="panel"><img class="fig" src="img/0c65ac6cf2ca373380d7c4637ffbf716.png" alt="Training ROC-AUC: runs without Dropout climb to about 0.86, runs with Dropout rise more slowly">
+<p class="cap">Dropout slows the training fit, which limits memorising.</p></div>
+<div class="panel"><img class="fig" src="img/93c973ba0d9dc80c803f5781b2bda815.png" alt="Validation ROC-AUC: without Dropout it falls after epoch 4, with Dropout it stays near 0.80">
+<p class="cap">With Dropout it holds near 0.80; BatchNorm without it drops after epoch 4.</p></div>
+</div>
+<aside>The red line is the chosen setup: batch normalisation, L2 of ten to the minus four, and Dropout of 0.2. It trains cleanly for 33 epochs.</aside>
+</section>
+<section id="reg">
+<div class="head">
+<p class="eyebrow">Phase 4 · Regularisation decision (3/3)</p>
+<h2>BatchNorm + light L2 + Dropout + early stopping</h2>
+</div>
+<table style="font-size:26px;">
+<tr class="hd"><th style="width:40%;">Setup</th><th style="text-align:right;">Epochs</th><th style="text-align:right;">Lowest val loss</th><th style="text-align:right;">ROC-AUC</th><th style="text-align:right;">PR-AUC</th></tr>
+<tr><td>L1 = 10⁻³</td><td style="text-align:right;">40</td><td style="text-align:right;">0.3036</td><td style="text-align:right;">0.7845</td><td style="text-align:right;">0.4352</td></tr>
+<tr><td>L2 = 10⁻³</td><td style="text-align:right;">40</td><td style="text-align:right;">0.2915</td><td style="text-align:right;">0.8045</td><td style="text-align:right;">0.4641</td></tr>
+<tr><td>L2 = 10⁻³ + early stopping</td><td style="text-align:right;">34</td><td style="text-align:right;">0.2916</td><td style="text-align:right;">0.8039</td><td style="text-align:right;">0.4658</td></tr>
+<tr><td>BatchNorm, L2 10⁻⁴, no Dropout</td><td style="text-align:right;">13</td><td style="text-align:right;">0.3100</td><td style="text-align:right;">0.7853</td><td style="text-align:right;">0.4459</td></tr>
+<tr class="win"><td><b>BatchNorm, L2 10⁻⁴, Dropout 0.2</b></td><td style="text-align:right;">33</td><td style="text-align:right;">0.2903</td><td style="text-align:right;">0.8047</td><td style="text-align:right;">0.4651</td></tr>
+<tr><td>BatchNorm, L2 10⁻⁴, Dropout 0.3</td><td style="text-align:right;">29</td><td style="text-align:right;">0.2885</td><td style="text-align:right;">0.8055</td><td style="text-align:right;">0.4599</td></tr>
+</table>
+<div class="row" style="gap:28px;">
+<div class="note grow"><p><b>L2 beats L1</b> on every metric.</p></div>
+<div class="note grow"><p><b>A close call at the top:</b> Dropout 0.2 balances ROC-AUC and PR-AUC.</p></div>
+</div>
+<aside>L2 clearly beat L1. Among the best setups the differences are tiny. Dropout 0.2 was chosen as the balance: Dropout 0.3 has a slightly higher ROC-AUC but a lower PR-AUC, and the version without batch normalisation has a PR-AUC less than a thousandth higher with a slightly lower ROC-AUC.</aside>
+</section>
+<section id="imb">
+<div class="head">
+<p class="eyebrow">Part IV.B · Class imbalance (validation, threshold 0.5)</p>
+<h2>Every strategy triples recall — at a price</h2>
+</div>
+<table style="font-size:26px;">
+<tr class="hd"><th style="width:34%;">Strategy</th><th style="text-align:right;">Precision</th><th style="text-align:right;">Recall</th><th style="text-align:right;">F1</th><th style="text-align:right;">ROC-AUC</th><th style="text-align:right;">PR-AUC</th></tr>
+<tr><td>Unweighted BCE (standard)</td><td style="text-align:right;">68.9%</td><td style="text-align:right;">20.9%</td><td style="text-align:right;">0.321</td><td style="text-align:right;">0.805</td><td style="text-align:right;">0.465</td></tr>
+<tr><td>Class weights (0.57 / 4.27)</td><td style="text-align:right;">32.9%</td><td style="text-align:right;">65.5%</td><td style="text-align:right;">0.438</td><td style="text-align:right;">0.804</td><td style="text-align:right;">0.468</td></tr>
+<tr><td>Undersample 1:1 (7,404 rows)</td><td style="text-align:right;">33.0%</td><td style="text-align:right;">62.6%</td><td style="text-align:right;">0.432</td><td style="text-align:right;">0.794</td><td style="text-align:right;">0.444</td></tr>
+<tr><td>Oversample 1:1 (55,890 rows)</td><td style="text-align:right;">35.1%</td><td style="text-align:right;">63.4%</td><td style="text-align:right;">0.451</td><td style="text-align:right;">0.806</td><td style="text-align:right;">0.457</td></tr>
+<tr><td>Focal loss (α 0.88, γ 2)</td><td style="text-align:right;">37.5%</td><td style="text-align:right;">60.6%</td><td style="text-align:right;">0.463</td><td style="text-align:right;">0.799</td><td style="text-align:right;">0.462</td></tr>
+</table>
+<div class="callout"><p><b>Key observation:</b> ROC-AUC and PR-AUC barely move (0.794–0.806). The strategies mostly <b>shift the scores</b> rather than rank clients better — so moving the decision threshold could do the same job.</p></div>
+<aside>Five strategies, all on the same regularised network, all only touching the training data, so no leakage into validation or test. At the default 0.5 threshold, every strategy jumps recall from about 21% to over 60%, but precision falls from 69% to around 35%. The ranking quality is nearly unchanged. That insight drives the next step: tune the threshold for every candidate before choosing.</aside>
+</section>
+<section id="imb-curves" class="alt">
+<div class="head">
+<p class="eyebrow">Part IV.B · Learning curves (1/2)</p>
+<h2>Loss values differ by design, not by quality</h2>
+</div>
+<div class="pair">
+<div class="panel"><img class="fig" src="img/e57ce7c8b504176cb68294c7da5e3faa.png" alt="Training loss for five imbalance strategies on very different scales">
+<p class="cap">Weighted and resampled losses sit near 0.5, focal loss near 0.03.</p></div>
+<div class="panel"><img class="fig" src="img/8b9408ad87303e5558bdb9419fe76114.png" alt="Validation loss for the five strategies, all stable without late increase">
+<p class="cap">No validation loss turns sharply upward: no late overfitting.</p></div>
+</div>
+<aside>Each strategy defines the loss differently, so the levels cannot be compared across strategies. Compare them on the metrics.</aside>
+</section>
+<section id="imb-auc">
+<div class="head">
+<p class="eyebrow">Part IV.B · Learning curves (2/2)</p>
+<h2>Early stopping catches each strategy at its best</h2>
+</div>
+<div class="pair">
+<div class="panel"><img class="fig" src="img/007803be410a24565d620450442f92ba.png" alt="Training ROC-AUC: oversampling rises fastest">
+<p class="cap">Oversampling fits fastest, since it repeats the same subscribers.</p></div>
+<div class="panel"><img class="fig" src="img/83403af9539fed7028b6c75293fb5022.png" alt="Validation ROC-AUC: all strategies peak between 0.795 and 0.806; undersampling is lowest">
+<p class="cap">All peak around 0.80. Oversampling stops at epoch 17; undersampling is lowest.</p></div>
+</div>
+<aside>Restoring the best checkpoint means each strategy is compared at its peak. Undersampling throws away most of the non-subscribers, about 87 percent of them, and ranks slightly worse.</aside>
+</section>
+<section id="threshold">
+<div class="head">
+<p class="eyebrow">Part V.A · Threshold tuning, validation only (1/3)</p>
+<h2>Moving the threshold beats reweighting the data</h2>
+</div>
+<div class="pair">
+<img class="fig" src="img/26bdc4a5efd9676ed9959446dfb8d7fe.png" alt="Validation F1 against threshold for five strategies; the unweighted model peaks at 0.20" style="width:1040px; height:620px;">
+<table class="grow" style="font-size:24px;">
+<tr class="hd"><th style="width:50%;">Model</th><th style="text-align:right;">Best τ</th><th style="text-align:right;">F1</th></tr>
+<tr class="win"><td><b>Unweighted</b></td><td style="text-align:right;">0.20</td><td style="text-align:right;"><b>0.500</b></td></tr>
+<tr><td>Oversample</td><td style="text-align:right;">0.69</td><td style="text-align:right;">0.498</td></tr>
+<tr><td>Class weight</td><td style="text-align:right;">0.72</td><td style="text-align:right;">0.495</td></tr>
+<tr><td>Focal loss</td><td style="text-align:right;">0.55</td><td style="text-align:right;">0.489</td></tr>
+<tr><td>Undersample</td><td style="text-align:right;">0.69</td><td style="text-align:right;">0.479</td></tr>
+</table>
+</div>
+<aside>I swept tau from 0.10 to 0.90 on the validation set for all five models. Once each model gets its own best threshold, they all land around F1 0.48 to 0.50, and the plain unweighted network is on top.</aside>
+</section>
+<section id="threshold-a" class="alt">
+<div class="head">
+<p class="eyebrow">Part V.A · Precision and recall by threshold (2/3)</p>
+<h2>Weighting shifts the best threshold upward</h2>
+</div>
+<div class="pair">
+<div class="panel"><img class="fig" src="img/e8adb56c501461e81564e83cce48f270.png" alt="Unweighted model precision, recall and F1 against threshold, optimum at 0.20">
+<p class="cap">At <b>τ = 0.20</b>: precision 46.1%, recall 54.7%.</p></div>
+<div class="panel"><img class="fig" src="img/610fbd0ab4d261326806fd730e117d56.png" alt="Class-weighted model precision, recall and F1 against threshold, optimum at 0.72">
+<p class="cap">At <b>τ = 0.72</b>: precision 47.9%, recall 51.3%.</p></div>
+</div>
+<aside>Class weighting pushes all the scores upward, so the same kind of trade-off appears much further to the right. The jagged precision at high thresholds on the left plot comes from very few clients being predicted positive there.</aside>
+</section>
+<section id="threshold-b">
+<div class="head">
+<p class="eyebrow">Part V.A · Precision and recall by threshold (3/3)</p>
+<h2>The other strategies reach similar trade-offs</h2>
+</div>
+<div class="pair" style="gap:28px;">
+<div class="col" style="width:536px; gap:20px;"><img class="fig" src="img/98dd69e50a8dbb40d3e10d771bd2720a.png" alt="Focal loss precision, recall and F1 against threshold" style="width:536px; height:500px;">
+<p class="cap">τ = 0.55: precision 45.9%, recall 52.4%.</p></div>
+<div class="col" style="width:536px; gap:20px;"><img class="fig" src="img/c363c4cc7a60ca4b03eb63c4806922ba.png" alt="Undersampling precision, recall and F1 against threshold" style="width:536px; height:500px;">
+<p class="cap">τ = 0.69: precision 49.9%, recall 46.1%.</p></div>
+<div class="col" style="width:536px; gap:20px;"><img class="fig" src="img/c8b4c68bd81ffb96485f5ef2e87d5cdf.png" alt="Oversampling precision, recall and F1 against threshold" style="width:536px; height:500px;">
+<p class="cap">τ = 0.69: precision 48.0%, recall 51.6%.</p></div>
+</div>
+<aside>All strategies can reach roughly 46 to 50 percent precision at around 46 to 52 percent recall. The main difference is where on the threshold axis that happens.</aside>
+</section>
+<section id="sensitivity" class="alt">
+<div class="head">
+<p class="eyebrow">Part V.A · Why threshold 0.20</p>
+<h2>Below 0.20, each extra call is close to random dialling</h2>
+</div>
+<table style="font-size:26px;">
+<tr class="hd"><th style="width:12%;">τ</th><th style="text-align:right;">Recall</th><th style="text-align:right;">Precision</th><th style="text-align:right;">F1</th><th style="text-align:right;">Calls</th><th style="text-align:right;">% clients</th><th style="text-align:right;">Marginal conversion</th></tr>
+<tr><td>0.25</td><td style="text-align:right;">50.8%</td><td style="text-align:right;">48.4%</td><td style="text-align:right;">0.495</td><td style="text-align:right;">833</td><td style="text-align:right;">12.3%</td><td style="text-align:right;">–</td></tr>
+<tr class="win"><td><b>0.20</b></td><td style="text-align:right;"><b>54.7%</b></td><td style="text-align:right;"><b>46.1%</b></td><td style="text-align:right;"><b>0.500</b></td><td style="text-align:right;">942</td><td style="text-align:right;">13.9%</td><td style="text-align:right;"><b>28.4%</b></td></tr>
+<tr><td>0.16</td><td style="text-align:right;">57.1%</td><td style="text-align:right;">42.9%</td><td style="text-align:right;">0.490</td><td style="text-align:right;">1,056</td><td style="text-align:right;">15.6%</td><td style="text-align:right;">13.6%</td></tr>
+<tr><td>0.10</td><td style="text-align:right;">68.8%</td><td style="text-align:right;">30.7%</td><td style="text-align:right;">0.425</td><td style="text-align:right;">1,776</td><td style="text-align:right;">26.2%</td><td style="text-align:right;">13.0%</td></tr>
+<tr><td>0.06</td><td style="text-align:right;">83.4%</td><td style="text-align:right;">19.6%</td><td style="text-align:right;">0.318</td><td style="text-align:right;">3,370</td><td style="text-align:right;">49.7%</td><td style="text-align:right;">6.7%</td></tr>
+</table>
+<div class="row" style="gap:28px;">
+<div class="note grow"><p>0.25 → 0.20: +109 calls win +31 subscribers (28.4%, 2.4× the base rate).</p></div>
+<div class="note grow"><p>0.20 → 0.10: nearly doubles calls for ~13% marginal conversion.</p></div>
+</div>
+<aside>Marginal conversion is the hit rate of only the extra calls you add when lowering the threshold. From 0.25 to 0.20 those extra calls still convert at 28%. Below that, they drop to 12–14%, basically the 11.7% you’d get dialling at random. In cost terms, tau = 0.20 is optimal if one subscription is worth about 5 times the cost of a call (tau* = C/B).</aside>
+</section>
+<section id="final-model" class="dark">
+<div class="head">
+<p class="eyebrow">Locked before touching the test set</p>
+<h2>The final model</h2>
+</div>
+<div class="row" style="gap:64px;">
+<div class="col" style="width:760px; gap:18px;">
+<p class="pill" style="align-self:flex-start; background:#F0A462; color:#14213D;">51 inputs</p>
+<p class="pill" style="align-self:flex-start; background:#2A3B63;">Dense 72 → BN → ReLU → Dropout 0.2</p>
+<p class="pill" style="align-self:flex-start; background:#2A3B63;">Dense 36 → BN → ReLU → Dropout 0.2</p>
+<p class="pill" style="align-self:flex-start; background:#2A3B63;">Dense 18 → BN → ReLU → Dropout 0.2</p>
+<p class="pill" style="align-self:flex-start; background:#F0A462; color:#14213D;">Sigmoid · call if p̂ ≥ 0.20</p>
+<p style="font-size:24px; color:#B9C2D3; margin-top:12px;">He-normal init · L2 10⁻⁴ · Adam 10⁻³ · unweighted BCE · early stopping on val PR-AUC (patience 10)</p>
+</div>
+<div class="col grow" style="gap:24px;">
+<div class="note" style="border-left-color:#F0A462;"><p style="color:#E9ECF2;"><b>Best validation F1</b> (0.500) at τ = 0.20, with ROC-AUC 0.805 and PR-AUC 0.465, within 0.003 of the best strategy.</p></div>
+<div class="note" style="border-left-color:#F0A462;"><p style="color:#E9ECF2;"><b>Calibrated scores:</b> unweighted BCE keeps the true 11.7% prior, so p̂ reads as a real subscription probability.</p></div>
+<div class="note" style="border-left-color:#F0A462;"><p style="color:#E9ECF2;"><b>All real data:</b> no discarded rows, no duplicated positives.</p></div>
+</div>
+</div>
+<aside>Why unweighted over class weights or resampling? After threshold tuning it had the best F1, it uses all 31,647 real training rows, and most importantly its probabilities are calibrated. Resampling and weighting push scores toward 50/50, so their 0.7 cut-offs mean nothing to a marketing manager. With calibrated scores, the bank can rank clients and change call volume without retraining.</aside>
+</section>
+<section id="test">
+<div class="head">
+<p class="eyebrow">Part V.A · Held-out test set (n = 6,782, 793 subscribers)</p>
+<h2>The network finds 2.75× more subscribers</h2>
+</div>
+<table style="font-size:26px;">
+<tr class="hd"><th style="width:34%;">Model</th><th style="text-align:right;">Accuracy</th><th style="text-align:right;">Precision</th><th style="text-align:right;">Recall</th><th style="text-align:right;">F1</th><th style="text-align:right;">ROC-AUC</th><th style="text-align:right;">PR-AUC</th></tr>
+<tr><td>Majority class</td><td style="text-align:right;">88.31%</td><td style="text-align:right;">0.0%</td><td style="text-align:right;">0.0%</td><td style="text-align:right;">0.000</td><td style="text-align:right;">0.500</td><td style="text-align:right;">0.117</td></tr>
+<tr><td>Logistic regression</td><td style="text-align:right;">89.58%</td><td style="text-align:right;">70.1%</td><td style="text-align:right;">18.9%</td><td style="text-align:right;">0.298</td><td style="text-align:right;">0.768</td><td style="text-align:right;">0.419</td></tr>
+<tr><td>Final NN, τ = 0.50</td><td style="text-align:right;">89.71%</td><td style="text-align:right;">70.7%</td><td style="text-align:right;">20.4%</td><td style="text-align:right;">0.317</td><td style="text-align:right;">0.787</td><td style="text-align:right;">0.452</td></tr>
+<tr class="win"><td><b>Final NN, τ = 0.20</b></td><td style="text-align:right;">86.80%</td><td style="text-align:right;">44.5%</td><td style="text-align:right;"><b>52.1%</b></td><td style="text-align:right;"><b>0.480</b></td><td style="text-align:right;">0.787</td><td style="text-align:right;">0.452</td></tr>
+</table>
+<div class="row" style="gap:28px;">
+<div class="card grow"><p class="k">Generalisation</p><p>Val → test: ROC-AUC 0.805 → 0.787, PR-AUC 0.465 → 0.452, F1 0.500 → 0.480. Small, expected drop.</p></div>
+<div class="card blue grow"><p class="k">Accuracy falls, value rises</p><p>We trade 3 points of accuracy for 2.75× the recall. That is the point.</p></div>
+</div>
+<aside>This is the first and only time the test set is used. The neural network beats logistic regression on both ranking metrics. At the tuned threshold, recall goes from 19% to 52% and F1 from 0.30 to 0.48. Accuracy drops slightly, which is exactly what we expected given the accuracy paradox.</aside>
+</section>
+<section id="cm" class="alt">
+<div class="head">
+<p class="eyebrow">Part V.A · Confusion matrices at threshold 0.50 (test)</p>
+<h2>At 0.50 both models miss most subscribers</h2>
+</div>
+<div class="pair">
+<div class="panel" style="gap:16px;">
+<h3>Logistic regression</h3>
+<div class="cm">
+<p></p><p class="ax">Predicted no</p><p class="ax">Predicted yes</p>
+<p class="ax">Actual no</p><div class="cell ok"><p class="v">5,925</p><p class="t">True negatives</p></div><div class="cell bad"><p class="v">64</p><p class="t">False positives</p></div>
+<p class="ax">Actual yes</p><div class="cell bad"><p class="v">643</p><p class="t">False negatives</p></div><div class="cell ok"><p class="v">150</p><p class="t">True positives</p></div>
+</div>
+<p class="cap">Precision 70.1% · Recall <b>18.9%</b></p>
+</div>
+<div class="panel" style="gap:16px;">
+<h3>Final neural network</h3>
+<div class="cm">
+<p></p><p class="ax">Predicted no</p><p class="ax">Predicted yes</p>
+<p class="ax">Actual no</p><div class="cell ok"><p class="v">5,922</p><p class="t">True negatives</p></div><div class="cell bad"><p class="v">67</p><p class="t">False positives</p></div>
+<p class="ax">Actual yes</p><div class="cell bad"><p class="v">631</p><p class="t">False negatives</p></div><div class="cell ok"><p class="v">162</p><p class="t">True positives</p></div>
+</div>
+<p class="cap">Precision 70.7% · Recall <b>20.4%</b></p>
+</div>
+</div>
+<aside>At the default threshold the network behaves almost like logistic regression: it finds only 12 more subscribers. The next slide shows what changes when the threshold moves to 0.20.</aside>
+</section>
+<section id="cm2" class="alt">
+<div class="head">
+<p class="eyebrow">Part V.A · Final network at threshold 0.20 (test)</p>
+<h2>413 subscribers caught instead of 150</h2>
+</div>
+<div class="pair">
+<div class="panel" style="width:900px; gap:16px;">
+<div class="cm">
+<p></p><p class="ax">Predicted no</p><p class="ax">Predicted yes</p>
+<p class="ax">Actual no</p><div class="cell ok" style="padding:56px 8px;"><p class="v">5,474</p><p class="t">True negatives</p></div><div class="cell bad" style="padding:56px 8px;"><p class="v">515</p><p class="t">False positives</p></div>
+<p class="ax">Actual yes</p><div class="cell bad" style="padding:56px 8px;"><p class="v">380</p><p class="t">False negatives</p></div><div class="cell ok" style="padding:56px 8px;"><p class="v">413</p><p class="t">True positives</p></div>
+</div>
+<p class="cap">Precision 44.5% · Recall <b>52.1%</b></p>
+</div>
+<div class="col grow" style="gap:24px;">
+<div class="card"><p class="k">True positives</p><p><b>413</b> against 150 for logistic regression: 263 more deposits.</p></div>
+<div class="card"><p class="k">False positives</p><p><b>515</b> wasted calls, yet 91.4% of non-subscribers are correctly skipped.</p></div>
+<div class="card blue"><p class="k">False negatives</p><p><b>380</b> missed. None had a previous success, so they resemble true negatives.</p></div>
+</div>
+</div>
+<aside>Lowering the threshold is what unlocks recall. Error analysis: false positives look very similar to true positives on pre-call attributes such as balance, age and share without a housing loan. False negatives have no prior success and look like true negatives, which is hard to fix without better features.</aside>
+</section>
+<section id="roc">
+<div class="head">
+<p class="eyebrow">Part V.A · ROC curve on the test set (1/2)</p>
+<h2>The network ranks clients better</h2>
+</div>
+<div class="pair">
+<img class="fig" src="img/0ff5942791f19a441a6bb530e55bc961.png" alt="Test ROC curve: neural network above logistic regression for most of the range, operating point at 8.6% false positive rate and 52% recall" style="width:1060px; height:640px;">
+<div class="col grow" style="gap:24px;">
+<div class="card"><p class="k">ROC-AUC</p><p>Network <b>0.787</b>, logistic regression 0.768.</p></div>
+<div class="card blue"><p class="k">At threshold 0.20</p><p>Reaches <b>52.1%</b> of subscribers while calling only 8.6% of non-subscribers.</p></div>
+</div>
+</div>
+<aside>The orange curve is above the blue one for most of the range, so the improvement does not depend on one lucky threshold. The black dot is the operating point.</aside>
+</section>
+<section id="pr" class="alt">
+<div class="head">
+<p class="eyebrow">Part V.A · Precision-recall on the test set (2/2)</p>
+<h2>The call list is cleaner too</h2>
+</div>
+<div class="pair">
+<img class="fig" src="img/4dd49f9bfb5fc2486a38ab0e9e3ee223.png" alt="Test precision-recall curve: neural network above logistic regression, operating point at 52% recall and 44.5% precision" style="width:1060px; height:640px;">
+<div class="col grow" style="gap:24px;">
+<div class="card"><p class="k">PR-AUC</p><p>Network <b>0.452</b>, logistic regression 0.419, random calling 0.117.</p></div>
+<div class="card blue"><p class="k">At threshold 0.20</p><p>Recall <b>52.1%</b> with precision <b>44.5%</b>.</p></div>
+</div>
+</div>
+<aside>On the precision-recall view the network also stays above logistic regression over most of the range. The dotted line is what random calling would achieve.</aside>
+</section>
+<section id="errors" class="alt">
+<div class="head">
+<p class="eyebrow">Part V.B · Q1 &amp; Q2 · Errors and trade-off</p>
+<h2>A missed deposit costs more than a wasted call</h2>
+</div>
+<div class="cards c2">
+<div class="card"><p class="k">False positive · 515</p><h3>We call, they decline</h3><p>Cost: a few minutes of agent time and some customer annoyance.</p></div>
+<div class="card blue"><p class="k">False negative · 380</p><h3>We skip a would-be subscriber</h3><p>Cost: lost deposit margin and a missed chance to deepen the relationship.</p></div>
+</div>
+<div class="row" style="gap:28px;">
+<div class="note grow"><p><b>Plenty of agents, high margin</b> → favour recall: lower τ (0.20).</p></div>
+<div class="note grow"><p><b>Tight call budget, fatigue risk</b> → favour precision: raise τ (0.25–0.50, 48–71% hit rate).</p></div>
+</div>
+<p class="small">Extremes fail: τ → 0 calls everyone at 11.7% precision; τ = 0.50 gives 70.7% precision but misses ~80% of subscribers.</p>
+<aside>Usually false negatives hurt more, because a term deposit’s lifetime profit is many times the cost of a call. But if the call centre has a hard cap or the bank worries about annoying customers, false positives become the binding constraint, since they burn scarce agent hours. So the answer to precision versus recall depends on capacity and on the benefit-to-cost ratio.</aside>
+</section>
+<section id="capacity">
+<div class="head">
+<p class="eyebrow">Part V.B · Q3 · Limited capacity</p>
+<h2>Rank by probability, call from the top down</h2>
+</div>
+<div class="row" style="gap:28px; align-items:stretch;">
+<div class="card grow"><p class="k">Tight budget</p><h3>Top-K list</h3><p>Sort all clients by p̂ and call until agent hours run out. Top 10–14% gives a 3.8–4.5× lift over random dialling.</p></div>
+<div class="card grow"><p class="k">Normal budget</p><h3>τ = 0.20</h3><p>13.7% of clients called, 52% of subscribers reached, 44.5% hit rate.</p></div>
+<div class="card blue grow"><p class="k">More budget</p><h3>Lower τ gradually</h3><p>Go to 0.16–0.18 while the marginal hit rate beats C/B. Stop near 0.10–0.12, where it reaches ~12%.</p></div>
+</div>
+<div class="callout"><p>Because the scores are calibrated, changing capacity means moving a cut-off — <b>no retraining needed</b>.</p></div>
+<aside>The model’s real output is a ranking, not a yes/no. Under a hard cap, you don’t need a threshold at all: you call the K highest-scoring clients. As budget grows, you move down the list, as long as the extra calls still convert above the break-even rate.</aside>
+</section>
+<section id="roi" class="alt">
+<div class="head">
+<p class="eyebrow">Part V.B · Q4 · Is it worth it?</p>
+<h2>Net profit = TP × B − calls × C − fixed costs</h2>
+</div>
+<p class="lead">Illustration on the test set with assumed values: <b>C = €5</b> per call, <b>B = €100</b> margin per deposit.</p>
+<table style="font-size:28px;">
+<tr class="hd"><th style="width:34%;">Strategy</th><th style="text-align:right;">Calls</th><th style="text-align:right;">Deposits</th><th style="text-align:right;">Wasted calls</th><th style="text-align:right;">Net contribution</th></tr>
+<tr><td>Logistic regression</td><td style="text-align:right;">214</td><td style="text-align:right;">150</td><td style="text-align:right;">64</td><td style="text-align:right;">€13,930</td></tr>
+<tr><td>Random dialling (same 413)</td><td style="text-align:right;">~3,533</td><td style="text-align:right;">413</td><td style="text-align:right;">~3,120</td><td style="text-align:right;">€23,635</td></tr>
+<tr class="win"><td><b>Final NN, τ = 0.20</b></td><td style="text-align:right;">928</td><td style="text-align:right;">413</td><td style="text-align:right;">515</td><td style="text-align:right;"><b>€36,660</b></td></tr>
+</table>
+<div class="row" style="gap:28px;">
+<div class="card grow"><p class="k">vs random</p><p>83.5% fewer wasted calls for the same deposits.</p></div>
+<div class="card grow"><p class="k">vs logistic regression</p><p>+€22,730 net, 2.75× the deposit volume.</p></div>
+<div class="card blue grow"><p class="k">Break-even</p><p>Worth it whenever B &gt; C / 0.445 ≈ 2.25 × C.</p></div>
+</div>
+<aside>The euro values are hypothetical, to show the reasoning. What the bank actually needs: the net margin of one deposit, the fully loaded cost of a call including failed attempts, the agent capacity, and fixed costs like CRM integration and model monitoring. With 44.5% precision, the model pays for itself as soon as a deposit is worth more than about 2.25 calls.</aside>
+</section>
+<section id="recommend" class="dark" style="justify-content:center; gap:44px;">
+<p class="eyebrow">Q5 · Recommendation to the marketing department</p>
+<h1 style="font-size:96px; width:1600px;">Deploy it as a lead-scoring tool, starting with an A/B pilot.</h1>
+<div class="row" style="gap:80px; margin-top:12px;">
+<div class="stat"><p class="n acc">52%</p><p class="l">of subscribers reached<br>(vs 19% for log. regression)</p></div>
+<div class="stat"><p class="n">13.7%</p><p class="l">of clients called<br>at a 44.5% hit rate</p></div>
+<div class="stat"><p class="n">0</p><p class="l">post-call features used:<br>no leakage</p></div>
+</div>
+<p style="font-size:26px; color:#B9C2D3; width:1500px;">Use τ = 0.20 when capacity allows, a top-K list when it doesn’t. Monitor conversion lift monthly and retrain when rates or seasons shift.</p>
+<aside>So my answer is yes, but carefully. Run a pilot comparing model-scored call lists against the standard campaign list before full rollout. The model is flexible because its scores are calibrated, and it only uses information available before the call. The main risk is drift — interest rates and seasonality change — so it needs monitoring and periodic retraining.</aside>
+</section>
+<section id="limits">
+<div class="head">
+<p class="eyebrow">Limitations &amp; next steps</p>
+<h2>What holds the model back</h2>
+</div>
+<div class="row" style="gap:56px;">
+<div class="col grow" style="gap:20px;">
+<h3>Limitations</h3>
+<div class="note"><p><b>Pre-call ceiling:</b> without duration the signal is modest; poutcome is unknown for 82% of clients.</p></div>
+<div class="note"><p><b>No macro context:</b> no year or interest-rate data, so month effects may not transfer.</p></div>
+<div class="note"><p><b>One validation split, OFAT search:</b> τ assumes B ≈ 5 × C rather than the bank’s real costs.</p></div>
+</div>
+<div class="col grow" style="gap:20px;">
+<h3>Next steps</h3>
+<div class="note" style="border-left-color:#2F5D8A;"><p><b>Better features:</b> age bands, combined debt flag, income, interest rates.</p></div>
+<div class="note" style="border-left-color:#2F5D8A;"><p><b>K-fold cross-validation</b> for a more reliable estimate.</p></div>
+<div class="note" style="border-left-color:#2F5D8A;"><p><b>Compare with gradient boosting</b> and tune τ on real bank economics.</p></div>
+</div>
+</div>
+<aside>The biggest limitation is the data: without call duration, false positives look almost identical to true positives. Methodologically, a single validation split and one-factor-at-a-time search can miss interactions. Tree-based models are strong on tabular data, so they’d be the natural comparison next. Transfer learning from older campaigns is another option if labelled data is scarce.</aside>
+</section>
+<section id="thanks" class="dark" style="justify-content:center; gap:40px;">
+<p class="eyebrow">Summary</p>
+<h1 style="width:1500px;">Thank you — questions?</h1>
+<p class="lead" style="color:#B9C2D3; width:1400px;">Leak-free features → 72·36·18 funnel with BatchNorm, Dropout and early stopping → calibrated scores → threshold 0.20 → 52% recall at 44.5% precision on unseen data.</p>
+<aside>Recap in one line, then open the floor.</aside>
+</section>
