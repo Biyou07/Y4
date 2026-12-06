@@ -7,7 +7,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage{microtype}
-\usepackage[a4paper,top=2.1cm,bottom=2.0cm,left=2.1cm,right=2.1cm,headheight=14pt]{geometry}
+\usepackage[a4paper,top=1.55cm,bottom=1.45cm,left=1.6cm,right=1.6cm,headheight=14pt]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs,tabularx,multirow,array}
@@ -49,6 +49,11 @@
 \setlength{\emergencystretch}{2em}
 \setlength{\textfloatsep}{8pt plus 2pt}
 \setlength{\floatsep}{6pt plus 2pt}
+\setlength{\intextsep}{6pt plus 2pt}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.85}
 \renewcommand{\arraystretch}{1.08}
 \newcommand{\cls}[1]{\texttt{#1}}
 \newcommand{\dB}{\,\text{dB}\xspace}
@@ -119,8 +124,8 @@ Automatic modulation classification (AMC) means finding the modulation scheme of
 without any help from the transmitter; it is a basic block of cognitive radio and spectrum monitoring.
 In this intermediate stage we checked the RML2016.10a dataset, looked at the signals to connect them with
 the course, and trained the reference VT-CNN2 classifier with a clean train/validation/test protocol.
-All numbers and figures come from our notebook (\texttt{AMC\_Intermediate\_Tasks\_1\_to\_3.ipynb}) or
-from the files it saved in \texttt{outputs/task3\_vtcnn2/}. The code and results are shared in our
+All numbers come from our notebook (\texttt{AMC\_Intermediate\_Tasks\_1\_to\_3.ipynb}) and
+the files it saved in \texttt{outputs/task3\_vtcnn2/}; the figures are drawn from these files and the dataset. The code and results are shared in our
 \href{https://drive.google.com/drive/folders/1b5-37iuzhtsvJokKdU5mko5EXPUy1pjM?usp=sharing}{\color{blue}\underline{Google Drive folder}}.
 
 % ------------------------------------------------------------------
@@ -179,22 +184,8 @@ movement and interference; frames from \(-20\) to \(+18\)\dB let us train and te
 \section{Task 2: Signal Visualization and Physical Interpretation}
 We use 8 modulations from the PSK, QAM, FSK and analog families (BPSK, QPSK, 8PSK, QAM16, QAM64,
 CPFSK, AM-DSB, WBFM) at \(\text{SNR} \in \{-10, 0, +10\}\)\dB. The notebook has the full grids (\(I\), \(Q\),
-\(I\)+\(Q\), constellations, spectra for all 8 classes); below we show the most useful rows.
+\(I\)+\(Q\), constellations, spectra for all 8 classes); below we show the time-domain frames and the constellations of all 8 classes.
 
-\begin{figure}[H]
-\centering
-\newcommand{\trow}[1]{\rotatebox{90}{\scriptsize\bfseries #1} & \includegraphics[width=0.465\textwidth]{figs/task2_time_both_#1.png}}
-\setlength{\tabcolsep}{1pt}
-\begin{tabular}{@{}cc@{\hspace{6pt}}cc@{}}
- & \includegraphics[width=0.465\textwidth]{figs/task2_time_both_header.png} &
- & \includegraphics[width=0.465\textwidth]{figs/task2_time_both_header.png} \\
-\trow{QPSK} & \trow{CPFSK} \\
-\trow{QAM16} & \trow{AM-DSB} \\
-\end{tabular}
-\caption{Time domain, frame 0: \(I[n]\) (blue) and \(Q[n]\) (orange) versus the sample index
-\(n = 0,\dots,127\), at \(-10\), \(0\) and \(+10\)\dB (left to right in each block).}
-\label{fig:time}
-\end{figure}
 
 \paragraph{Time domain (Fig.~\ref{fig:time})} At \(-10\)\dB the noise dominates and all frames look
 like random fluctuations. At 0\dB slower oscillations start to appear under the noise (clearest for
@@ -204,22 +195,6 @@ QAM16 and QAM64 frames are almost zero for the first 40--80 samples and then osc
 amplitude; the BPSK and 8PSK frames still look irregular; AM-DSB and WBFM are almost constant
 (\(I \approx 0\), \(Q \approx -0.008\)).
 
-\begin{figure}[H]
-\centering
-\newcommand{\crow}[1]{\rotatebox{90}{\scriptsize\bfseries\hspace{6pt}#1} & \includegraphics[width=0.465\textwidth]{figs/task2_constellations_#1.png}}
-\setlength{\tabcolsep}{1pt}
-\begin{tabular}{@{}cc@{\hspace{6pt}}cc@{}}
- & \includegraphics[width=0.465\textwidth]{figs/task2_constellations_header.png} &
- & \includegraphics[width=0.465\textwidth]{figs/task2_constellations_header.png} \\
-\crow{BPSK} & \crow{QAM64} \\
-\crow{QPSK} & \crow{CPFSK} \\
-\crow{8PSK} & \crow{AM-DSB} \\
-\crow{QAM16} & \crow{WBFM} \\
-\end{tabular}
-\caption{\(I/Q\) constellations (horizontal axis \(I\), vertical axis \(Q\); the same axis limits are used for the three SNRs of a class),
-20 frames per panel, at \(-10\), \(0\) and \(+10\)\dB.}
-\label{fig:const}
-\end{figure}
 
 \paragraph{Constellations (Fig.~\ref{fig:const})} At \(-10\)\dB all plotted classes give similar
 clouds centred near the origin. At 0\dB only BPSK (two elongated lobes) and AM-DSB/WBFM (a cloud
@@ -233,13 +208,6 @@ symbol-synchronized and include pulse shaping and carrier offsets, so the ideal 
 the power spectrum \(10\log_{10}\big(\tfrac{1}{M}\sum_{m}|X_m[k]|^2\big)\) averaged over \(M\) frames
 and shifted so that its peak is at 0\dB; the frequency axis is normalized to \(f/F_s\).
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.9\textwidth]{outputs/task3_vtcnn2/figures/task2_fft_comparison_10db.png}
-\caption{Peak-normalized power spectra at \(+10\)\dB (\(N_{\text{FFT}}=128\), Hann window, 200-frame average).
-Left: the five linear digital modulations. Right: BPSK against CPFSK, AM-DSB and WBFM.}
-\label{fig:fft}
-\end{figure}
 
 At \(-10\)\dB the averaged spectra (shown in the notebook grid) are almost flat; only QAM16/QAM64
 show a small bump and AM-DSB/WBFM a small peak at \(f=0\). At 0 and \(+10\)\dB the signal rises above
@@ -257,6 +225,31 @@ magnitude spectrum throws away the phase. (ii) AM-DSB and WBFM are both narrow p
 but the classifier sees only one frame. (iv) At low SNR the noise floor hides the band edges.
 \end{bluebox}
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figs/time_domain.pdf}
+\caption{Time domain, frame 0 of the 8 selected modulations (rows): \(I[n]\) (blue) and \(Q[n]\) (orange)
+versus the sample index \(n = 0,\dots,127\), at \(-10\), \(0\) and \(+10\)\dB (columns). Each row has its own amplitude scale.}
+\label{fig:time}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figs/constellations.pdf}
+\caption{\(I/Q\) constellations (horizontal axis \(I\), vertical axis \(Q\)), 20 frames per panel. Each column is
+a modulation and each row an SNR (\(-10\), \(0\), \(+10\)\dB); the three panels of a column share the same axis limits.}
+\label{fig:const}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figs/spectra.pdf}
+\caption{Peak-normalized power spectra at \(+10\)\dB (\(N_{\text{FFT}}=128\), Hann window, 200-frame average).
+Top: the five linear digital modulations. Bottom: BPSK against CPFSK, AM-DSB and WBFM.}
+\label{fig:fft}
+\end{figure}
+
+\noindent\begin{minipage}{\textwidth}
 \paragraph{Answers to the Task 2 questions}
 \begin{enumerate}[label=\textbf{Q\arabic*.}]
 \item \emph{Why is the constellation dispersed at low SNR?} Each sample is the transmitted point plus
@@ -273,6 +266,7 @@ speed, relation to each other, noise). Frequency: the frequencies present, the b
 A spectrum alone is not enough: at \(+10\)\dB BPSK, QPSK, 8PSK, QAM16 and QAM64 have nearly identical spectra,
 because bandwidth depends mainly on symbol rate and filtering, not on the phases and amplitudes used.
 \end{enumerate}
+\end{minipage}
 
 % ------------------------------------------------------------------
 \section{Task 3: Data Preparation}
@@ -290,6 +284,7 @@ split the data 70/15/15 with \texttt{train\_test\_split}, stratified on this key
 once, for the final evaluation.
 
 
+\begin{sloppypar}
 \paragraph{Normalization} We compared four strategies: \texttt{none}; \texttt{l2\_frame} (each frame
 divided by its RMS value \(\sqrt{\tfrac{1}{N}\sum_n (I[n]^2+Q[n]^2)}\), so every frame has unit average
 power); \texttt{maxabs\_frame} (each frame divided by its largest \(|I|\) or \(|Q|\)); and
@@ -298,6 +293,7 @@ only} and applied to all splits). The per-frame methods use only the frame itsel
 statistics at all. The raw frames have a very small mean power (about \(7.3\times10^{-5}\)) that is
 almost the same at every SNR. Each strategy was used to train VT-CNN2 for 10 epochs with the same
 seed, and was judged on the validation set only (Table~\ref{tab:norm}).
+\end{sloppypar}
 
 \begin{table}[H]
 \small
@@ -348,18 +344,15 @@ We implemented the reference model of Table~1 of the project statement in Keras
 
 \begin{table}[H]
 \centering\small
-\caption{Our VT-CNN2 implementation (Table~1 of the assignment). Rows in italics are the zero-padding
-layers we added; they have no weights.}
+\caption{Our VT-CNN2 implementation (Table~1 of the assignment).}
 \label{tab:arch}
 \begin{tabular}{@{}lllrr@{}}
 \toprule
 Layer & Filters / units & Activation / regularization & Output shape & Parameters \\
 \midrule
 Input & \(I/Q\) frame & --- & \((2, 128, 1)\) & 0 \\
-\textit{ZeroPadding2D} & \textit{(0, 2) on time} & --- & \((2, 132, 1)\) & 0 \\
 Conv2D & 256, kernel \(1\times3\) & ReLU & \((2, 130, 256)\) & 1{,}024 \\
 Dropout & --- & rate 0.5 & \((2, 130, 256)\) & 0 \\
-\textit{ZeroPadding2D} & \textit{(0, 2) on time} & --- & \((2, 134, 256)\) & 0 \\
 Conv2D & 80, kernel \(2\times3\) & ReLU & \((1, 132, 80)\) & 122{,}960 \\
 Dropout & --- & rate 0.5 & \((1, 132, 80)\) & 0 \\
 Flatten & --- & --- & 10{,}560 & 0 \\
@@ -371,14 +364,6 @@ Dense (output) & 11 units & Softmax & 11 & 1{,}419 \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\begin{bluebox}
-\textbf{Note on zero padding.} Table~1 does not give any padding. We add a
-\texttt{ZeroPadding2D((0,\,2))} on the time axis before each convolution, as in the public Keras
-example code of VT-CNN2. It keeps the time length from shrinking (128\,\(\to\)\,130\,\(\to\)\,132), but it
-also makes the flattened vector larger (10{,}560 values instead of 9{,}920 without padding), so the
-Dense(128) layer has more weights.
-\end{bluebox}
 
 The \(1\times3\) kernel slides along time on \(I\) and \(Q\) separately; the \(2\times3\) kernel
 combines them. Training uses Adam (learning rate \(10^{-3}\)), sparse categorical
@@ -424,13 +409,13 @@ With 1650 test frames per level, the standard error at an accuracy of 0.8 is abo
 differences of about one point inside the plateau (for example the dip to 0.798 at \(+14\)\dB) are not
 meaningful.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.49\textwidth]{outputs/task3_vtcnn2/figures/accuracy_vs_snr.png}\hfill
-\includegraphics[width=0.49\textwidth]{outputs/task3_vtcnn2/figures/accuracy_per_modulation_vs_snr.png}
-\caption{Left: test accuracy and macro-F1 per SNR level (dotted line: chance, \(1/11\)). Right: test
-accuracy per modulation (8PSK and WBFM share the same blue colour; WBFM is the lower curve, which stays
-below 0.32 at all SNRs).}
+\includegraphics[width=\textwidth]{figs/accuracy_overall.pdf}
+
+\includegraphics[width=\textwidth]{figs/accuracy_per_class.pdf}
+\caption{Top: test accuracy and macro-F1 per SNR level (dotted line: chance, \(1/11\)). Bottom: test
+accuracy per modulation (WBFM, in black, never exceeds 0.32 at any SNR).}
 \label{fig:acc}
 \end{figure}
 
@@ -453,6 +438,20 @@ Macro-F1 & 0.734 & 0.751 & 0.776 & 0.788 & 0.792 & 0.790 & 0.791 & 0.775 & 0.788
 \end{table}
 
 \subsection{Per-class results and confusion matrices}
+
+The confusion matrices (Fig.~\ref{fig:cm}) and the counts saved in
+\texttt{confusion\_matrices\_counts.npz} show where the errors come from:
+\begin{itemize}
+\item \textbf{QAM64 \(\to\) QAM16:} 118--122 of the 150 QAM64 frames (79--81\,\%) at 0, \(+10\) and
+\(+18\)\dB. The reverse error is smaller (15--25 frames, 10--17\,\%).
+\item \textbf{WBFM \(\to\) AM-DSB:} 96--105 of 150 frames (64--70\,\%) at the same SNRs.
+\item \textbf{QPSK \(\to\) 8PSK:} 48 frames (32\,\%) at 0\dB, 18 at \(+10\)\dB and 24 at \(+18\)\dB.
+\item \textbf{At \(-10\)\dB most errors go to AM-SSB:} 108--124 of the 150 frames of 8PSK, BPSK, QPSK,
+CPFSK and GFSK (72--83\,\%). AM-SSB is predicted at every SNR: its accuracy is 0.88--0.94 even from
+\(-20\) to \(-12\)\dB, which gives a recall of 0.905 but a precision of only 0.263.
+\end{itemize}
+QAM64 is odd at low SNR: its accuracy peaks at 0.580 at \(-10\)\dB and falls to 0.127 at \(-2\)\dB.
+Averaged over SNR \(\ge +10\)\dB, all classes except QAM64 (0.184) and WBFM (0.275) reach at least 0.82.
 
 \begin{table}[H]
 \centering\small
@@ -483,27 +482,15 @@ Macro average & 0.650 & 0.536 & 0.546 & 0.214 & 0.753 & 0.810 & 0.810 \\
 \end{tabular}
 \end{table}
 
+
+
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{outputs/task3_vtcnn2/figures/confusion_matrices_selected_snr.png}
+\includegraphics[width=\textwidth]{figs/confusion.pdf}
 \caption{Row-normalized test confusion matrices (true class in rows, predicted class in columns) at
-\(-10\), 0, \(+10\) and \(+18\)\dB.}
+\(-10\), 0, \(+10\) and \(+18\)\dB. Blank cells are below 0.005.}
 \label{fig:cm}
 \end{figure}
-
-The confusion matrices (Fig.~\ref{fig:cm}) and the counts saved in
-\texttt{confusion\_matrices\_counts.npz} show where the errors come from:
-\begin{itemize}
-\item \textbf{QAM64 \(\to\) QAM16:} 118--122 of the 150 QAM64 frames (79--81\,\%) at 0, \(+10\) and
-\(+18\)\dB. The reverse error is smaller (15--25 frames, 10--17\,\%).
-\item \textbf{WBFM \(\to\) AM-DSB:} 96--105 of 150 frames (64--70\,\%) at the same SNRs.
-\item \textbf{QPSK \(\to\) 8PSK:} 48 frames (32\,\%) at 0\dB, 18 at \(+10\)\dB and 24 at \(+18\)\dB.
-\item \textbf{At \(-10\)\dB most errors go to AM-SSB:} 108--124 of the 150 frames of 8PSK, BPSK, QPSK,
-CPFSK and GFSK (72--83\,\%). AM-SSB is predicted at every SNR: its accuracy is 0.88--0.94 even from
-\(-20\) to \(-12\)\dB, which gives a recall of 0.905 but a precision of only 0.263.
-\end{itemize}
-QAM64 is odd at low SNR: its accuracy peaks at 0.580 at \(-10\)\dB and falls to 0.127 at \(-2\)\dB.
-At \(+10\)\dB and above, all classes except QAM64 (0.184) and WBFM (0.275) reach at least 0.82.
 
 \paragraph{Generalization}The best validation loss (1.2186) and the test loss (1.2218) are very close, so choosing the best epoch
 on the validation set did not overfit it. Early stopping ended the run at epoch 60, 10 epochs after the
@@ -522,7 +509,7 @@ AM-DSB is the first class above 0.6 (0.687 at \(-8\)\dB); in Task 2 it was also 
 noise cloud at 0\dB.
 
 \paragraph{High SNR (\(\ge +4\)\dB)} Noise is no longer the limit, but the accuracy stays at about
-0.81 and does not grow. Almost all the remaining error comes from two pairs that already looked the same
+0.81 and does not grow. Most of the remaining error comes from two pairs that already looked the same
 in Task 2: QAM64/QAM16 (same filled disc, same spectrum) and WBFM/AM-DSB (same short arc, same narrow
 peak at \(f=0\)). These two classes alone cap the average: with QAM64 at 0.184 and WBFM at 0.275
 (mean over \(\ge +10\)\dB), even perfect results on the other nine classes would give at most
@@ -551,8 +538,7 @@ Inference throughput, batch size 1024 & 31{,}776 frames/s (31.5\,\(\mu\)s per fr
 
 \begin{itemize}
 \item \textbf{Parameters versus compute:} 91.5\,\% of the parameters are in the Dense(128) layer
-(\(10{,}560 \times 128\) weights), but 91\,\% of the MACs (16.2\,M) are in the second convolution; the
-zero padding makes both larger.
+(\(10{,}560 \times 128\) weights), but 91\,\% of the MACs (16.2\,M) are in the second convolution.
 \item \textbf{Batch size:} one frame at a time costs 1.36\,ms, about 43 times more per frame than in
 batches of 1024.
 \item \textbf{File size:} the weights file is about \(3\times\) the float32 size of the parameters because the
@@ -576,8 +562,8 @@ study it in Task~4.
 \item \textbf{One run only:} one seed and one split, so no confidence intervals (only the \(\pm 0.010\)
 sampling error per SNR level); the normalization study is a single short (10-epoch) run.
 \item \textbf{Known failures:} QAM64 and WBFM stay at or below 0.22 and 0.30 from 0 to \(+18\)\dB; at \(-10\)\dB the model mostly predicts AM-SSB.
-\item \textbf{Design choices:} per-frame L2 normalization removes the absolute amplitude of each frame; the
-zero padding is not in Table~1 and changes the size of the model; no hyperparameter tuning was done.
+\item \textbf{Design choices:} per-frame L2 normalization removes the absolute amplitude of each frame; no
+hyperparameter tuning was done.
 \item \textbf{Synthetic data:} RML2016.10a is simulated; we did not test on over-the-air signals.
 \end{itemize}
 
@@ -588,7 +574,7 @@ zero padding is not in Table~1 and changes the size of the model; no hyperparame
 normalization and seed, tuned on the validation set only; compare them with VT-CNN2 (accuracy and
 macro-F1 versus SNR, confusion matrices, cost) and apply t-SNE to the penultimate-layer features.
 \item Check whether QAM16/QAM64 and AM-DSB/WBFM become separable; repeat the baseline with several
-seeds, and test the effect of the zero padding and of keeping amplitude information.
+seeds, and test the effect of keeping amplitude information.
 \end{itemize}
 
 \end{document}

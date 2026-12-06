@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HCI Lab 4 (III) - Answer Sheet</title><style>
+@page{size:A4;margin:12mm}
+*{box-sizing:border-box}
+body{font:13px/1.5 "Segoe UI",Arial,sans-serif;color:#1f2937;max-width:820px;margin:0 auto;padding:16px}
+.hd{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;font-size:11.5px;text-align:center}
+.hd .ar{direction:rtl;font-size:13px}
+.logo{font-weight:800;font-size:26px;color:#1e3a8a;line-height:1}.logo small{display:block;font-size:9px;color:#f97316;font-weight:700}
+.bar{background:#f97316;height:22px;margin:10px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.meta{display:flex;justify-content:space-between;font-weight:700;font-size:13px}
+h1{font-size:19px;margin:10px 0;text-align:center;border-top:1px solid #111;padding-top:8px}
+h2{font-size:14px;color:#fff;background:#f97316;padding:3px 10px;margin:22px 0 8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h3{font-size:13px;margin:14px 0 4px;color:#9a3412;line-height:1.35}
+.id{display:grid;grid-template-columns:2fr 1fr;gap:6px;margin:8px 0}
+.id div{border:1px solid #cbd5e1;border-radius:6px;padding:5px 8px;min-height:40px}
+.id b{display:block;font-size:10px;color:#64748b;text-transform:uppercase}
+.task{background:#fff7ed;border-left:3px solid #f97316;padding:6px 10px;margin:6px 0;font-size:12.5px}
+.task ul{margin:4px 0 0 18px;padding:0}
+.box{border:1px dashed #94a3b8;border-radius:6px;min-height:70px;padding:6px 8px;margin:4px 0;color:#64748b;white-space:pre-wrap}
+.box.tall{min-height:120px}
+table{border-collapse:collapse;width:100%;margin:6px 0}
+th,td{border:1px solid #cbd5e1;padding:4px 6px;vertical-align:top;font-size:12px}
+th{background:#fff7ed}
+.pc{border:1px solid #fdba74;border-radius:10px;padding:10px 12px;margin:12px 0;break-inside:avoid-page}
+.pc h3{margin-top:0;color:#c2410c}
+.pc td:first-child{width:24%;background:#f8fafc;font-weight:600}
+.grp td{background:#ffedd5!important;font-weight:700;color:#9a3412;font-size:11px;text-transform:uppercase}
+.hint{color:#94a3b8;font-style:italic}
+.ft{margin-top:22px;font-size:11px;color:#64748b;border-top:1px solid #111;padding-top:6px;display:flex;justify-content:space-between;font-style:italic}
+.pb{position:fixed;right:14px;bottom:14px;box-shadow:0 3px 10px rgba(0,0,0,.25);background:#f97316;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer}
+[contenteditable]:focus{outline:2px solid #fdba74;background:#fffbf5}
+@media print{.pb{display:none}[contenteditable]:focus{outline:none;background:none}}
+</style></head><body>
+<button class="pb" onclick="window.print()">Print / save as PDF</button>
+<script>
+(function(){
+  var KEY='lab4p3_answer_sheet_ensia_v1';
+  function load(){ try{ var d=localStorage.getItem(KEY); if(d){ var a=JSON.parse(d); document.querySelectorAll('[contenteditable]').forEach(function(e,i){ if(a[i]!=null) e.innerHTML=a[i]; }); } }catch(e){} }
+  function save(){ try{ var a=[]; document.querySelectorAll('[contenteditable]').forEach(function(e){ a.push(e.innerHTML); }); localStorage.setItem(KEY, JSON.stringify(a)); }catch(e){} }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', load); else load();
+  document.addEventListener('input', save);
+})();
+</script>
+
+<div class="hd">
+<div>PEOPLE'S DEMOCRATIC REPUBLIC OF ALGERIA<br>Ministry of Higher Education and Scientific Research<br>The National School of Artificial Intelligence<br><b>Intelligent Systems Engineering Department</b></div>
+<div class="logo">ensia<small>The National School of<br>Artificial Intelligence</small></div>
+<div class="ar">الجمهورية الجزائرية الديمقراطية الشعبية<br>وزارة التعليم العالي والبحث العلمي<br>المدرسة الوطنية العليا للذكاء الاصطناعي<br>قسم هندسة الأنظمة الذكية</div>
+</div>
+<div class="bar"></div>
+<div class="meta"><span>Human Computer Interaction Labs</span><span>4<sup>th</sup> Year 2026/2027</span></div>
+<div class="meta"><span>Lab 4 (III) Semester: S7</span><span>Answer Sheet</span></div>
+<h1>From Users to Interfaces - part III:<br>Toward Real Experiences - High-Fidelity Design</h1>
+<div class="bar"></div>
+
+<div class="id">
+<div contenteditable="true"><b>Member 1: full name</b>Belhimer Mohamed Ayoub</div><div contenteditable="true"><b>Student ID</b>232331674810</div>
+<div contenteditable="true"><b>Member 2: full name</b>Bouyahia Moukhlis Yacine</div><div contenteditable="true"><b>Student ID</b>232332375808</div>
+<div contenteditable="true"><b>Member 3: full name</b>Kharroubi nasrellah</div><div contenteditable="true"><b>Student ID</b>232331783420</div>
+<div contenteditable="true"><b>Member 4: full name</b>&nbsp;</div><div contenteditable="true"><b>Student ID</b>&nbsp;</div>
+<div contenteditable="true"><b>Group</b>1</div><div contenteditable="true"><b>Date</b>30/11</div>
+</div>
+<div class="task"><b>Objectives:</b>
+<ul>
+<li>Define <b>high-fidelity prototyping</b> and identify its role in the design process.</li>
+<li>Transform low/medium-fidelity sketches into polished, interactive prototypes.</li>
+<li>Apply visual design principles (colors, branding, typography, and icons) <i>to enhance usability and aesthetics</i>. Simulate realistic interactivity with <i>clickable elements and navigation flows</i>.</li>
+<li>Present and reflect on design choices, assessing when and why high fidelity adds value.</li>
+<li>Familiarize with design tools (Figma, Adobe XD, Sketch, Marvel,&hellip;, and some AI tools).</li>
+<li>Understand the basics of prototyping for different devices, Web vs. Mobile (Different screen sizes, user interactions, gestures, layouts' size, and platform-specific needs).</li>
+<li><b>Work in groups of 3 max to generate more reliable results and more accurate findings related to UI and UX.</b></li>
+</ul></div>
+
+<h2>Lab Work</h2>
+
+<h2>1. Quick Reflection Question [15mins Disc]</h2>
+
+<h3>A. Think about an app or website you use daily (Instagram, WhatsApp, Google,...). What design details (<i>colors, icons, animations, and typography</i>) make it feel <b>polished</b> from your own <i>UX</i> compared to a simple sketch or wireframe?</h3>
+<div class="box tall" contenteditable="true"><b>Example: Instagram</b>
+&bull; <b>Colors &amp; Branding:</b> Neutral light/dark backgrounds keep focus on photos and videos, while vivid gradient accents (Story rings, notification dots) highlight priority actions without clutter.
+&bull; <b>Typography:</b> Clear size and weight hierarchy (bold usernames, regular captions, muted timestamps) makes the feed effortless to scan at a glance.
+&bull; <b>Icons:</b> Consistent line/filled icons (heart, comment, bookmark) communicate actions instantly without needing text labels.
+&bull; <b>Animations &amp; Feedback:</b> Smooth micro-interactions (double-tap heart pop, pull-to-refresh, swipe transitions) provide immediate feedback and make the app feel responsive compared to static wireframes.</div>
+
+<h3>B. Based on these personas: <i>Busy Student, Elderly User, Gamer</i>. What specific features, design details, or interactions would they expect to see in a polished high-fidelity prototype?</h3>
+<div class="box tall" contenteditable="true">&bull; <b>Busy Student:</b> Clean visual hierarchy, prominent search and quick-filter chips, minimal steps/taps per task, and scannable summaries to get things done fast.
+&bull; <b>Elderly User:</b> High-contrast colors, large readable typography, generous tap targets, clear text labels next to icons, and explicit confirmation messages to prevent mistakes.
+&bull; <b>Gamer:</b> Sleek dark-mode UI with vibrant accent colors, snappy micro-animations, real-time status/progress indicators, and quick-access controls for speed and immersion.</div>
+
+<h2>2. Activity 1: From Sketches to High-Fidelity [60 mins]</h2>
+<div class="task">Work in groups of 3&ndash;4 students. Collaboration and discussion are strongly encouraged.</div>
+
+<h3>A. Using the Car Showroom case (<i>Appendix A</i>), the personas, and your previously created low/medium-fidelity sketches, recreate a polished and interactive prototype (Web and Mobile App) using Figma, or any other prototyping tool of your choice.</h3>
+<table>
+<tr><td style="width:32%;background:#f8fafc;font-weight:600">Prototyping tool used</td><td contenteditable="true">Figma (with local REV Design Tokens &amp; interactive Prototype flows)</td></tr>
+<tr><td style="background:#f8fafc;font-weight:600">Link to the prototype (Web)</td><td contenteditable="true"><a href="https://www.figma.com/design/ubxSGoFRey4K9RJ5FmeuOZ?node-id=2-2" target="_blank" style="color:#1e3a8a;font-weight:600;text-decoration:underline">https://www.figma.com/design/ubxSGoFRey4K9RJ5FmeuOZ?node-id=2-2</a></td></tr>
+<tr><td style="background:#f8fafc;font-weight:600">Link to the prototype (Mobile App)</td><td contenteditable="true"><a href="https://www.figma.com/design/ubxSGoFRey4K9RJ5FmeuOZ?node-id=0-1" target="_blank" style="color:#1e3a8a;font-weight:600;text-decoration:underline">https://www.figma.com/design/ubxSGoFRey4K9RJ5FmeuOZ?node-id=0-1</a></td></tr>
+</table>
+<p class="hint">Screenshot of the prototype:</p>
+<div class="box tall" contenteditable="true" style="white-space:normal;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+  <img src="img/web_home.png" alt="Web Homepage Prototype" style="width:100%;border-radius:6px;border:1px solid #cbd5e1">
+  <img src="img/web_details.png" alt="Web Car Details Prototype" style="width:100%;border-radius:6px;border:1px solid #cbd5e1">
+</div>
+
+<h3>B. Enhance your prototype with visual design elements:</h3>
+<p class="hint">&bull; Appropriate colors, branding, and typography.</p>
+<div class="box" contenteditable="true">Inspired by our REV app theme: dark-mode surfaces (#0B0B0D background, #121216 cards, #1E1E1E elevated controls), electric purple primary (#7A3BE6) and lavender secondary (#9F7EDB) accents, pink promo badges (-20%, -10%), and Montserrat typography across all headings, specs, and prices.</div>
+<p class="hint">&bull; Icons, layout refinements, and consistent visual hierarchy.</p>
+<div class="box" contenteditable="true">Clean Auto-Layout grids with 18px card radii and 14px input radii, clear price/title/spec hierarchy, category pill chips, and consistent navigation icons (Home, Favorites, Purchases, Alerts, Profile).</div>
+<p class="hint">&bull; More realistic interactivity (clickable buttons, navigation flows, and transitions).</p>
+<div class="box" contenteditable="true">Wired Smart Animate (250ms ease-in-out) click flows: Mobile Login &rarr; Mobile Home &rarr; Search &amp; Filter / Car Details, and Web Homepage &rarr; Web Catalog &rarr; Car Details &amp; Compare.</div>
+<p class="hint">&bull; Optional: Install Figma plugins, and explore Figma aesthetic side (e.g., Unsplash for images, Iconify for icons,...).</p>
+<div class="box" contenteditable="true">Used REV Tokens color variables in Figma for consistent theming across Web and Mobile screens.</div>
+
+<h3>C. Adapt the Web version into a Mobile App version. You may focus on one or two representative screens rather than the entire prototype. Consider:</h3>
+<p class="hint">&bull; Screen size constraints</p>
+<div class="box" contenteditable="true">Adapted 1440px 4-column Web grids and side-by-side comparison strips into 390&times;844 portrait viewports using 2-column compact cards on Home and stacked 2-column spec cards on Details.</div>
+<p class="hint">&bull; Gestures and touch interactions</p>
+<div class="box" contenteditable="true">Replaced Web hover/arrow controls with swipeable photo carousels (1/6 indicator), tap-friendly category chips, color swatches, and a sticky bottom "Book This Car" CTA.</div>
+<p class="hint">&bull; Layout reorganization for usability on smaller devices</p>
+<div class="box" contenteditable="true">Moved the Web top horizontal navbar into a 5-tab bottom navigation bar for one-handed thumb reachability, and placed multi-criteria filters into a dedicated Search &amp; Filter screen.</div>
+<p class="hint">Screenshot of the mobile screen(s):</p>
+<div class="box tall" contenteditable="true" style="white-space:normal;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+  <img src="img/mobile_home.png" alt="Mobile Home Prototype" style="width:100%;max-width:260px;margin:0 auto;border-radius:12px;border:1px solid #cbd5e1">
+  <img src="img/mobile_details.png" alt="Mobile Car Details Prototype" style="width:100%;max-width:260px;margin:0 auto;border-radius:12px;border:1px solid #cbd5e1">
+</div>
+
+<h3>D. Using AI for design:</h3>
+<p class="hint">&bull; Explore Google Stitch website.</p>
+<div class="box" contenteditable="true">Explored Google Stitch (stitch.withgoogle.com) as a prompt-to-UI AI tool capable of generating responsive Web and Mobile layouts from natural-language descriptions and exporting directly to Figma or HTML/CSS.</div>
+<p class="hint">&bull; Try to recreate one of the screens of the website and the app using Stitch.</p>
+<div class="box tall" contenteditable="true">Prompted Stitch to generate a dark-mode Car Showroom Homepage (Web) and Mobile Home screen using REV's electric purple (#7A3BE6) accent, category filter chips (All, Event, Family, Sport), and promotional car cards (-20%, -10%). (Paste Stitch screenshot here if exported.)</div>
+<p class="hint">&bull; <i>Reflection:</i> Compare your UX between Figma and Stitch as a designer.</p>
+<div class="box tall" contenteditable="true">&bull; <b>Speed &amp; Ideation:</b> Stitch is much faster for generating an initial layout and visual direction from a prompt, reducing blank-canvas friction.
+&bull; <b>Control &amp; Precision:</b> Figma gives full manual control over Auto-Layout, design tokens (REV Tokens), exact component spacing, and interactive Smart Animate prototype flows.
+&bull; <b>Workflow Takeaway:</b> Stitch works best as a rapid starting point for layout inspiration, while Figma is essential for refining brand consistency, accessibility, and clickable user flows.</div>
+
+<h2>3. Activity 2: Final Reflection &amp; Presentation [15 mins Disc]</h2>
+<div class="task">This Activity is an open discussion between the groups.</div>
+
+<h3>A. How did your design evolve when moving to high fidelity (Comparing to last lab)?</h3>
+<div class="box tall" contenteditable="true">In Lab 6, our paper sketches and Balsamiq wireframes focused purely on screen structure, navigation order, and information architecture in grayscale. Moving to high fidelity in Figma transformed those abstract boxes into a cohesive product identity inspired by our REV app: dark-mode surfaces (#0B0B0D / #121216), electric purple branding (#7A3BE6), Montserrat typography hierarchy, clear status/discount badges (-20%, Ready for Delivery), and clickable Smart Animate transitions between screens.</div>
+
+<h3>B. Explain how your chosen personas influenced design decisions in your high-fidelity prototype. <i>Example: typography choices for readability, color choices for engagement, interaction flow for efficiency.</i></h3>
+<div class="box tall" contenteditable="true">&bull; <b>The Student on a Budget (Nassim):</b> High-contrast pink promotional badges (-20%, -10%), prominent purple pricing, and dedicated budget/year range sliders make affordable deals immediately scannable.
+&bull; <b>The Weekend Racer (Tifosi):</b> Dark-mode showroom aesthetic with vivid accents, quick "Sport" category pills, and a top-right "Compare with..." side-by-side comparison strip highlight horsepower and 0–100 metrics.
+&bull; <b>The Road Trip Enthusiast:</b> Clear 2-column specification grids (Range, Seats, Luggage, Transmission) and 4x4/Family category chips keep key travel specs readable at a glance.</div>
+
+<h3>C. Highlight one specific design choice you made (e.g., typography, color scheme, layout, interaction flow) and explain how it contributes to improving the overall UX.</h3>
+<div class="box tall" contenteditable="true"><b>Design Choice — Dark-Mode Surface Hierarchy with Electric Purple Accent (#7A3BE6):</b> Using a deep charcoal background (#0B0B0D) paired with elevated card surfaces (#121216) and a single high-contrast purple primary CTA ("Book This Car") eliminates visual noise and naturally guides the user's eye from the vehicle photo to the price and primary booking action, reducing cognitive load and improving task completion speed.</div>
+
+<div class="ft"><span>Human Computer Interaction: Lab 4 (III)</span><span>Answer Sheet</span><span>Semester 7, 2026/2027</span></div>
+</body></html>
