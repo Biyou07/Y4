@@ -56,9 +56,9 @@ class Blockchain:
         
         print (chain)
         for  i in range (0,len(chain)- 1):
-            if chain[i+1]["previous_hash"] != blockchain.hash(chain[i]) :
+            if chain[i+1]["previous_hash"] != self.hash(chain[i]) :
                 return False
-            proof = (hashlib.sha256((str(self.proof_of_work(chain[i]["proof"])[0]) + str(self.proof_of_work(chain[i+1]["proof"])[0])).encode()).hexdigest()) 
+            proof = (hashlib.sha256((str((chain[i]["proof"])) + str((chain[i+1]["proof"]))).encode()).hexdigest()) 
             if not proof.startswith("0" * 1) :
                 return False
         return True
