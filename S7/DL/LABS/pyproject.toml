@@ -17,6 +17,5 @@ dependencies = [
     "scipy>=1.18.1",
     "seaborn>=0.13.2",
     "sentencepiece>=0.2.2",
-    "tensorboard>=2.22.0",
     "tensorflow>=2.21.0",
 ]
