@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moussaïd El-Mouwaten — Interactive mock-up (Section 1, Group 1)</title>
+<style>
+  :root{
+    --ink:#0F3B2E; --green:#006233; --green-tint:#E6F0EA; --red:#C8102E; --red-tint:#FBE9EC;
+    --amber:#9A5B00; --amber-tint:#FFF3DC; --paper:#FFFFFF; --line:#C9D3CE; --muted:#5B6B64; --bg:#DDE5E1;
+    --mono:"Courier New",Courier,monospace;
+    --sans:"Segoe UI","Noto Sans",Arial,sans-serif;
+    --ar:"Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:var(--sans);color:var(--ink)}
+  .ar{font-family:var(--ar);direction:rtl;unicode-bidi:isolate}
+  .disclaimer{background:var(--ink);color:#fff;font:600 13px var(--mono);letter-spacing:.04em;padding:8px 18px;display:flex;justify-content:space-between;gap:12px}
+  .disclaimer b{color:#FFD7DD}
+  .stage{display:flex;gap:22px;padding:18px;align-items:flex-start;justify-content:center}
+  /* tablet */
+  .tablet{width:1064px;flex:none;background:#1B2420;border-radius:34px;padding:20px;box-shadow:0 18px 40px rgba(15,59,46,.35)}
+  .screen{width:1024px;height:640px;background:var(--paper);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+  .topbar{height:54px;flex:none;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--line);background:#F7FAF8}
+  .brand{font-weight:700;font-size:17px}
+  .brand small{display:block;font:500 11px var(--mono);color:var(--muted);letter-spacing:.06em}
+  .chip{font:700 12px var(--mono);padding:5px 9px;border-radius:6px;border:1.5px solid var(--line);background:#fff;white-space:nowrap}
+  .spacer{flex:1}
+  .btn{font:600 16px var(--sans);border-radius:10px;border:2px solid var(--ink);background:#fff;color:var(--ink);padding:11px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-align:left}
+  .btn:hover{background:var(--green-tint)}
+  .btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+  .btn.primary:hover{background:#004D28}
+  .btn.staff{background:var(--red);border-color:var(--red);color:#fff;font-size:14px;padding:8px 12px}
+  .btn.ghost{border-color:var(--line);font-size:14px;padding:8px 12px}
+  .btn.small{font-size:14px;padding:8px 12px}
+  .content{flex:1;padding:22px 28px;overflow:hidden;position:relative}
+  .notice{flex:none;font-size:12px;color:var(--muted);padding:7px 16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;background:#F7FAF8}
+  h2{margin:0 0 6px;font-size:26px}
+  h2 + .ar{font-size:20px;color:var(--muted);margin-bottom:14px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .tile{border:2px solid var(--line);border-radius:14px;padding:18px;cursor:pointer;background:#fff;display:flex;gap:14px;align-items:flex-start;min-height:120px}
+  .tile:hover{border-color:var(--green);background:var(--green-tint)}
+  .tile .ico{width:52px;height:52px;border-radius:50%;background:var(--green-tint);display:flex;align-items:center;justify-content:center;font-size:26px;flex:none}
+  .tile b{font-size:19px;display:block}
+  .tile .ar{font-size:17px;color:var(--muted)}
+  .tile .tag{font:700 11px var(--mono);color:var(--green);letter-spacing:.06em}
+  .field{border:2px solid var(--ink);border-radius:10px;padding:12px 14px;font-size:20px;background:#fff;min-height:52px}
+  .label{font:700 12px var(--mono);letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
+  .box{border-radius:12px;padding:14px 16px;border:1.5px solid var(--line);background:#fff}
+  .box.ok{background:var(--green-tint);border-color:#9CC3AE}
+  .box.warn{background:var(--amber-tint);border-color:#E7C27D}
+  .box.stop{background:var(--red-tint);border-color:#E9A3AF}
+  .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .hl{background:#FFE08A;border-radius:4px;padding:0 3px}
+  .stamp{display:inline-block;border:3px solid var(--red);color:var(--red);font:800 13px var(--mono);letter-spacing:.08em;padding:5px 10px;border-radius:6px;transform:rotate(-4deg);text-transform:uppercase}
+  .stamp.green{border-color:var(--green);color:var(--green)}
+  .stamp.amber{border-color:var(--amber);color:var(--amber)}
+  .progress{font:700 12px var(--mono);color:var(--muted)}
+  table.review{width:100%;border-collapse:collapse;font-size:16px}
+  table.review td{border-bottom:1px solid var(--line);padding:8px 6px}
+  table.review td:first-child{font:700 12px var(--mono);color:var(--muted);width:34%;text-transform:uppercase}
+  .board{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .board .tile{min-height:104px;flex-direction:column;gap:4px;padding:12px}
+  .board .tile b{font-size:15px}
+  .board .tile .ar{font-size:15px}
+  /* presenter panel */
+  .panel{width:380px;flex:none;background:#fff;border-radius:16px;padding:18px 20px;box-shadow:0 6px 18px rgba(15,59,46,.15);font-size:15px;line-height:1.45}
+  .panel .step{font:700 12px var(--mono);color:var(--muted);letter-spacing:.08em}
+  .panel h3{margin:4px 0 10px;font-size:21px}
+  .panel .status{display:inline-block;font:800 12px var(--mono);letter-spacing:.06em;padding:4px 8px;border-radius:5px;margin:2px 4px 8px 0}
+  .st-sim{background:var(--amber-tint);color:var(--amber);border:1.5px solid #E7C27D}
+  .st-nonai{background:#EEF1F0;color:#33443D;border:1.5px solid var(--line)}
+  .st-human{background:var(--green-tint);color:var(--green);border:1.5px solid #9CC3AE}
+  .st-risk{background:var(--red-tint);color:var(--red);border:1.5px solid #E9A3AF}
+  .panel .k{font:700 11px var(--mono);color:var(--muted);letter-spacing:.08em;margin-top:12px;text-transform:uppercase}
+  .nav{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+  .nav select{flex:1;min-width:100%;font:14px var(--sans);padding:7px;border-radius:8px;border:1.5px solid var(--line)}
+  .tabletonly .disclaimer,.tabletonly .panel{display:none}
+  .tabletonly .stage{padding:0}
+  .tabletonly body,.tabletonly{background:#1B2420}
+  .tabletonly .tablet{box-shadow:none;border-radius:0}
+  .btn[disabled]{opacity:.4;cursor:not-allowed}
+  .err{color:var(--red);font-weight:700}
+  table.review td.bad{background:var(--red-tint)}
+  .slip{border:2px dashed var(--ink);border-radius:10px;padding:16px 18px;background:#fff;position:relative}
+  .slip .win{font:800 30px var(--mono);color:var(--red)}
+  .tabs{display:inline-flex;border:1.5px solid var(--line);border-radius:8px;overflow:hidden}
+  .tabs span{font:700 13px var(--sans);padding:6px 10px;border-right:1.5px solid var(--line);background:#fff}
+  .tabs span:last-child{border-right:none}
+  .tabs span.on{background:var(--green);color:#fff}
+  .tabs span{cursor:pointer}
+  .btn.next{outline:3px solid #F2B705;outline-offset:3px;animation:pulse 1.6s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(242,183,5,.7)}70%{box-shadow:0 0 0 14px rgba(242,183,5,0)}100%{box-shadow:0 0 0 0 rgba(242,183,5,0)}}
+  .tabletonly .btn.next{outline:none;animation:none}
+  .tile.click{cursor:pointer}
+  .tile.nexttile{outline:3px solid #F2B705;outline-offset:3px}
+  .tabletonly .tile.nexttile{outline:none}
+  .tile.picked{border-color:var(--green);background:var(--green-tint)}
+  .tablet{position:relative}
+  .toast{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:10px;font:600 15px var(--sans);opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;max-width:80%;text-align:center}
+  .toast.show{opacity:1}
+  .listen{position:absolute;inset:20px;border-radius:12px;background:rgba(15,59,46,.82);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:#fff;font:700 26px var(--sans);z-index:8}
+  .listen.show{display:flex}
+  .listen i{width:26px;height:26px;border-radius:50%;background:#E8475F;animation:blink 0.8s infinite}
+  @keyframes blink{50%{opacity:.25}}
+  .stage.stacked{flex-direction:column;align-items:center}
+  .stage.stacked .panel{width:1064px}
+  body{overflow-x:hidden}
+  .hint{background:#FFF6D6;border:1.5px solid #F2B705;border-radius:10px;padding:8px 10px;font-size:14px;margin:6px 0 8px}
+</style>
+</head>
+<body>
+<div class="disclaimer">
+  <span>INTERACTIVE MOCK-UP · <b>All AI outputs are pre-scripted (simulated)</b> · Synthetic data · Example content</span>
+  <span>👉 Click the highlighted button · or use ← → keys</span>
+</div>
+<div class="stage">
+  <div class="tablet"><div class="screen" id="screen"></div><div class="toast" id="toast"></div><div class="listen" id="listen"><i></i>J'écoute… <small style="font:600 14px var(--sans)">(reconnaissance vocale simulée)</small></div></div>
+  <aside class="panel" id="panel"></aside>
+</div>
+
+<script>
+/* ---------- fictitious complaint letter (SVG) ---------- */
+function letter(){
+  const t=(x,y,s,o)=>`<text x="${x}" y="${y}" font-family="${(o&&o.f)||'Times New Roman'}" font-size="${(o&&o.size)||14}" ${o&&o.b?'font-weight="700"':''} ${o&&o.u?'text-decoration="underline"':''} ${o&&o.anchor?`text-anchor="${o.anchor}"`:''} fill="${(o&&o.c)||'#111'}">${s}</text>`;
+  return `<svg viewBox="0 0 600 800" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="800" fill="#fff"/>
+  ${t(40,60,'MESSAOUDI Yacine')}${t(40,80,'12, rue Fictive')}${t(40,100,"Commune d'Exemple")}${t(40,120,'Tél. : 0000 00 00 00')}
+  ${t(560,60,"Commune d'Exemple, le 08/12/2026",{anchor:'end'})}
+  ${t(560,170,'À Monsieur le Président',{anchor:'end',b:1})}
+  ${t(560,190,"de l'Assemblée Populaire Communale",{anchor:'end',b:1})}
+  ${t(560,210,"de la Commune d'Exemple",{anchor:'end',b:1})}
+  ${t(40,265,'Objet : ',{b:1,u:1})}${t(100,265,"Réclamation concernant l'éclairage public")}
+  ${t(40,320,'Monsieur le Président,')}
+  ${t(70,355,"J'ai l'honneur de porter à votre connaissance que l'éclairage public")}
+  ${t(40,377,"de la rue Fictive ne fonctionne plus depuis le 20/11/2026.")}
+  ${t(70,410,"Je vous prie de bien vouloir faire le nécessaire.")}
+  ${t(70,445,"Veuillez agréer, Monsieur le Président, l'expression de mes")}
+  ${t(40,467,"salutations distinguées.")}
+  ${t(420,530,"Signature",{anchor:'middle'})}
+  <rect x="340" y="540" width="160" height="60" fill="none" stroke="#999" stroke-dasharray="4 3"/>
+  ${t(420,575,'(à la main)',{anchor:'middle',size:12,c:'#888'})}
+  ${t(300,760,'DOCUMENT FICTIF — DÉMONSTRATION ENSIA — DONNÉES INVENTÉES',{anchor:'middle',f:'Courier New',size:11,c:'#9A1B1B'})}
+  <text x="300" y="430" text-anchor="middle" font-family="Arial" font-size="70" fill="#C8102E" opacity=".07" transform="rotate(-30 300 430)">EXEMPLE</text></svg>`;
+}
+
+/* ---------- screens ---------- */
+const S=[];
+const add=(id,label,tab,panel)=>S.push({id,label,tab,panel});
+const btn=(t,go,cls='',dis)=>`<button class="btn ${cls}" ${dis?'disabled':''} onclick="go('${go}')">${t}</button>`;
+
+add('welcome','1 · Welcome, notice & language',`
+  <h2>Bienvenue — accueil accessible de la mairie</h2><div class="ar">مرحبا — استقبال مهيأ في البلدية</div>
+  <div class="box ok" style="font-size:17px;margin-bottom:16px">
+    Cette tablette vous aide ; <b>elle peut se tromper.</b> Vous pouvez corriger ou arrêter à tout moment et demander l'agent d'accueil.
+    Les décisions officielles sont prises par le personnel.<br>
+    <span class="ar" style="display:block;margin-top:6px;font-size:17px">هذه اللوحة تعاونك وتقدر تغلط. تقدر تصحح ولا تحبس وقتما حبيت وتطلب الموظف. القرار الرسمي عند الإدارة.</span>
+  </div>
+  <div class="label">Langue de l'écran · لغة الشاشة</div>
+  <div class="row" style="margin-bottom:16px">
+    ${btn('Français','f1-input','primary next')}${btn('<span class="ar">العربية</span>','lang>f1-input')}${btn('<span class="ar">الدارجة</span> · Darja','lang>f1-input')}${btn('Tamaziɣt <small>(audio enregistré · 1 variante)</small>','lang>f1-input')}
+  </div>
+  <div class="row">${btn('Je préfère parler à l\'agent · نحب نهدر مع الموظف','staffcall','ghost')}<span style="font-size:13px;color:var(--muted)">Refuser la tablette ne vous fait pas perdre votre tour.</span></div>
+`,{feature:'Built in · languages · agent',title:'An honest notice, then a free choice',
+  status:['nonai','human'],what:'The tablet sits at one accessible reception desk of the town hall (baladiya), with one trained agent. The citizen hears and reads that it can make mistakes, then picks a language. Every screen is designed to exist in French, standard Arabic and Darja, plus one Tamazight variety as recorded audio (this mock-up shows French only). All wording is to be checked by native speakers before any pilot.',
+  why:'Using the tablet is optional. Refusing it never costs the citizen their turn.',risk:'Autonomy',hint:'Choose <b>Français</b>.'});
+
+add('f1-input','2 · F1 Find — type, speak or tap pictures',`
+  <div class="progress">F1 · TROUVER CE QU'IL FAUT APPORTER</div>
+  <h2>Que venez-vous faire aujourd'hui ?</h2><div class="ar">واش جيت تدير اليوم؟</div>
+  <div class="label">Votre demande · exemple pré-rempli (maquette)</div>
+  <div class="row" style="align-items:stretch;gap:14px;margin-bottom:10px">
+    <div class="field ar" style="font-size:24px;flex:1">طلبو مني ورقة تثبت وين نسكن</div>
+    <button class="btn" style="flex:none;flex-direction:column;justify-content:center;width:170px" onclick="go('mic>f1-clarify')">🎙️ Maintenir pour parler<small style="font:700 11px var(--mono);color:var(--amber)">EXPÉRIMENTAL</small></button>
+  </div>
+  <div style="font:14px var(--mono);color:var(--muted);margin-bottom:12px">Arabizi accepté aussi : “tlabou menni wra9a tethbet win nskoun”</div>
+  <div class="box warn" style="font-size:14px;margin-bottom:14px">⚠ Ne dites pas et n'écrivez pas votre numéro d'identité ni d'autres informations personnelles.</div>
+  <div class="row">${btn('Continuer →','f1-clarify','primary next')}${btn('🖼️ Je préfère choisir avec des images','f1-pictures')}</div>
+`,{feature:'F1 · Find',title:'Type it, say it, or tap pictures',
+  status:['sim'],what:'Planned AI: a text classifier trained by our team on example requests in Darja (Arabic script and Arabizi), French and standard Arabic. Speaking is an experimental option: speech recognition turns the voice into text, and the same classifier reads it. The picture menu uses no AI.',
+  why:'Elderly and low-literacy citizens would rather speak than type. Darja speech is hard for small models, so voice input is switched on only if it passes a test on recorded Darja requests. Pictures are always available.',risk:'Reliability · Fairness',hint:'Click <b>Continuer</b>. You can also try the 🎙️ microphone or the picture menu.'});
+
+add('f1-clarify','3 · F1 — suggestion, confirmed by picture + audio',`
+  <div class="progress">F1 · RÉSULTAT</div>
+  <div class="row" style="gap:18px;align-items:flex-start;margin-bottom:12px">
+    <div style="width:110px;height:110px;border-radius:18px;background:var(--green-tint);display:flex;align-items:center;justify-content:center;font-size:58px;flex:none">🏠</div>
+    <div style="flex:1"><h2>Documents de résidence ?</h2><div class="ar" style="font-size:20px;color:var(--muted)">وثائق الإقامة؟</div>
+      <div class="row" style="margin-top:6px">${btn('🔊 Écouter','audio','small')}<span class="chip">Confiance : moyenne</span>
+      <span style="font-size:14px">Mots pris en compte : <span class="ar"><span class="hl">ورقة</span> · <span class="hl">تثبت</span> · <span class="hl">نسكن</span></span></span></div></div>
+  </div>
+  <div class="box warn" style="font-size:17px;margin-bottom:14px">
+    <b>Deux documents existent :</b> le <b>certificat de résidence</b> et la <b>fiche de résidence</b>. Le bon document dépend de <b>l'usage</b> que vous en ferez.<br>
+    <span class="ar" style="font-size:17px">كاين جوج وثائق. الوثيقة الصحيحة تتعلق بواش راك حاب تديرها.</span>
+  </div>
+  <div class="row">${btn('Certificat de résidence','f1-slip','primary next')}${btn('Fiche de résidence','msg:only')}${btn('Je ne sais pas → demander à l\'agent','staffcall','ghost')}</div>
+  <div class="row" style="margin-top:10px">${btn('↩ Non, ce n\'est pas ça — expliquer autrement','f1-retry','ghost')}</div>
+`,{feature:'F1 · Find',title:'The AI suggests, and asks before choosing',
+  status:['sim','human'],what:'Example output, pre-scripted. The suggestion is shown as a picture with recorded audio, so a citizen who cannot read can still confirm it. The tablet also shows the words it used and how confident it is.',
+  why:'The Ministry of the Interior distinguishes the certificat from the fiche de résidence, so a vague request cannot decide which one is needed. The tablet asks instead of guessing.',risk:'Reliability',hint:'Click <b>Certificat de résidence</b>. (Or try <b>Non, ce n\'est pas ça</b> to see how the citizen explains again.)'});
+
+add('f1-slip','4 · F1 — slip: documents to bring + window',`
+  <div class="progress">F1 · VOTRE FICHE</div>
+  <div class="row" style="align-items:flex-start;gap:22px">
+    <div class="slip" style="flex:1;min-height:250px">
+      <div class="label">Certificat de résidence — à apporter</div>
+      <div style="font-size:19px;line-height:1.7">🪪 Pièce d'identité en cours de validité<br>📎 Justificatif selon le cas — <i>à préciser par l'agent</i></div>
+      <div class="label" style="margin-top:14px">Où aller</div>
+      <div class="win">GUICHET 3</div><div style="font-size:15px">État civil (exemple)</div>
+      <div style="position:absolute;right:18px;bottom:18px"><span class="stamp amber">Exemple · à valider par la mairie</span></div>
+    </div>
+    <div style="width:300px;flex:none;display:flex;flex-direction:column;gap:10px">
+      ${btn('🖨️ Imprimer cette fiche','print')}
+      ${btn('🔊 Écouter en Darja','audio')}
+      ${btn('✍️ Autre besoin : préparer un document →','f2-describe','primary next')}
+      <div style="font-size:13px;color:var(--muted)">La fiche affiche sa source et sa date de mise à jour, gérées par un responsable désigné de la mairie.</div>
+    </div>
+  </div>
+`,{feature:'F1 → output',title:'Come once, with the right papers',
+  status:['nonai'],what:'The documents and window come from content the town hall verified and keeps on the tablet. No AI writes anything. The slip can be printed or heard in Darja.',
+  why:'The real pain is being sent back for one missing paper ("come back tomorrow"). The lists in this demo are examples the town hall must validate and keep up to date.',risk:'Accountability',hint:'Try 🖨️ or 🔊, then click <b>Autre besoin : préparer un document</b> (a second need, F2).'});
+
+add('f2-describe','5 · F2 Write — which document?',`
+  <div class="progress">F2 · PRÉPARER UN DOCUMENT</div>
+  <h2>Quel document voulez-vous préparer ?</h2><div class="ar">واش من وثيقة تحب تحضّر؟</div>
+  <div class="label">Votre besoin · exemple pré-rempli (maquette)</div>
+  <div class="row" style="align-items:stretch;gap:14px;margin-bottom:12px">
+    <div class="field" style="flex:1;font-size:20px">bghit nchki 3la dhaw ta3 zenqa ma ykhdemch</div>
+    <button class="btn" style="flex:none;width:150px;justify-content:center" onclick="go('mic>f2-field')">🎙️ Parler<br><small style="font:700 10px var(--mono);color:var(--amber)">EXPÉRIMENTAL</small></button>
+  </div>
+  <div class="box ok" style="font-size:18px;margin-bottom:12px">💡 Suggestion : <b>Réclamation — éclairage public</b> ? <span class="ar">شكوى: الإنارة العمومية؟</span>
+    <div class="row" style="margin-top:8px">${btn('Oui','f2-field','primary next')}${btn('Non','msg:pick','ghost')}${btn('🔊 Écouter','audio','small')}</div></div>
+  <div class="label">Ou choisissez dans la bibliothèque (exemples à approuver par la mairie)</div>
+  <div class="board" style="grid-template-columns:repeat(4,1fr)">
+    ${[['📨','Demande','طلب'],['📢','Réclamation','شكوى'],['🤝','Déclaration sur l\'honneur','تصريح شرفي'],['📄','Formulaire de la mairie','استمارة البلدية']]
+      .map(([i,f,a],k)=>`<div class="tile click" style="min-height:86px" onclick="go('${k===1?'f2-field':'msg:only'}')"><span style="font-size:24px">${i}</span><b>${f}</b><span class="ar">${a}</span></div>`).join('')}
+  </div>
+`,{feature:'F2 · Paperwork helper',title:'Say what you need; the tablet finds the template',
+  status:['sim','nonai'],what:'Planned AI: the same classifier as in F1 maps "I want to complain about the street light that does not work" to the right template. The citizen confirms. They can also just pick from the library: requests, complaints, sworn statements, and the town hall\'s own forms.',
+  why:'People do not know the official name of the paper they need. Only templates approved by the town hall exist, so nothing is invented and no unknown form is accepted.',risk:'Reliability',hint:'Click <b>Oui</b> (or the <b>Réclamation</b> tile).'});
+
+add('f2-field','6 · F2 — guided filling (typed or said)',`
+  <div class="progress">F2 · RÉCLAMATION — ÉCLAIRAGE PUBLIC · CHAMP 3 SUR 5</div>
+  <h2>Depuis quand l'éclairage ne fonctionne plus ?</h2><div class="ar">من وقتاش الضو ما يخدمش؟</div>
+  <div class="box" style="font-size:17px;margin-bottom:12px">📅 Indiquez la date approximative (jour / mois / année).<br><span class="ar">قول التاريخ تقريبا: النهار / الشهر / العام.</span>
+    <div style="margin-top:8px">${btn('🔊 Écouter','audio','small')} ${btn('🔊 <span class="ar">بالدارجة</span>','audio','small')}</div></div>
+  <div class="label">Date</div>
+  <div class="row" style="align-items:stretch;gap:12px;margin-bottom:12px"><div class="field" style="flex:1">31/02/2026 <span style="color:var(--muted);font-size:13px">(exemple pré-rempli, volontairement faux)</span></div><button class="btn" style="flex:none;width:200px;justify-content:center;flex-direction:column" onclick="go('mic>f2-check')">🎙️ Dire la réponse<small style="font:700 10px var(--mono);color:var(--amber)">EXPÉRIMENTAL</small></button></div>
+  <div class="row">${btn('← Précédent','f2-describe','ghost')}${btn('Suivant →','f2-check','primary next')}<span style="font-size:13px;color:var(--muted)">Le nom se tape toujours exactement comme sur la carte d'identité (pas par la voix).</span></div>
+`,{feature:'F2 · Paperwork helper',title:'One question at a time, in plain words',
+  status:['sim','nonai'],what:'Planned AI (experimental): speech recognition turns a spoken answer into text. Each field of the approved template comes with simple text, an icon and pre-recorded audio in Darja, Arabic or French. The citizen can type the answer or say it (experimental voice input). A spoken answer is written out on screen and read back before printing.',
+  why:'Today people usually ask a relative or a stranger to fill this in. Here they do it themselves, privately. Names are always typed exactly as on the ID card: voice cannot spell them reliably, and a mismatch causes real harm.',risk:'Reliability',hint:'Click <b>Suivant</b>. (The date is wrong on purpose.)'});
+
+add('f2-check','7 · F2 — spoken read-back + checks',`
+  <div class="progress">F2 · VÉRIFICATION AVANT IMPRESSION</div>
+  <h2>Écoutez et vérifiez vos réponses</h2><div class="ar">اسمع وراجع الأجوبة</div>
+  <table class="review">
+   <tr><td>Nom</td><td>MESSAOUDI</td><td></td></tr>
+   <tr><td>Adresse</td><td>12, rue Fictive, Commune d'Exemple</td><td></td></tr>
+   <tr><td>Lieu du problème</td><td>Rue Fictive</td><td></td></tr>
+   <tr><td>Depuis le</td><td class="bad" id="dcell"><span class="err">31/02/2026 — date impossible</span></td><td id="dfix">${btn('Corriger → 20/11/2026','fixdate','next')}</td></tr>
+   <tr><td>Objet</td><td>Réclamation — éclairage public</td><td></td></tr>
+  </table>
+  <div class="row" style="margin-top:14px">${btn('🔊 Lire mes réponses à voix haute <small>(voix de synthèse · arabe / français)</small>','tts','')}<button class="btn primary" id="printbtn" disabled onclick="go('print>f2-print')">✔ Je confirme — imprimer</button></div>
+  <div class="err" id="printmsg" style="font-size:14px;margin-top:8px">Impression bloquée : 1 champ à corriger.</div>
+`,{feature:'F2 · Paperwork helper',title:'Hear your own answers before you sign',
+  status:['sim','nonai','risk'],what:'Planned AI: ready-made speech synthesis running offline on the tablet reads the citizen\'s own answers aloud in Arabic or French. Those answers cannot be pre-recorded. A simple software check blocks the impossible date 31/02 until it is fixed.',
+  why:'A blind or low-literacy citizen must be able to check what they will sign. There is no reliable Darja synthetic voice yet, so we say so. Headphones keep the read-back private.',risk:'Reliability · Privacy',hint:'Click <b>Corriger</b>, then <b>Je confirme — imprimer</b>.'});
+
+add('f2-print','8 · F2 — printed, signed by hand',`
+  <div class="row" style="align-items:flex-start;gap:24px">
+    <div style="width:330px;flex:none;border:1px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,.15)">${letter()}</div>
+    <div style="flex:1">
+      <div class="progress">F2 · TERMINÉ</div>
+      <h2>Document imprimé</h2><div class="ar">الوثيقة طبعت</div>
+      <div class="box ok" style="font-size:18px;margin-bottom:12px">✍ <b>Signez à la main</b>, puis déposez-le au bureau d'ordre.<br>La tablette ne dépose rien et ne décide rien.</div>
+      <div class="box" style="font-size:14px;margin-bottom:12px">Version arabe disponible · impression locale · le fichier temporaire est supprimé après impression.</div>
+      <span class="stamp amber">Impression simulée</span>
+      <div class="row" style="margin-top:18px">${btn('Suivant : parler avec l\'agent →','f3-board','primary next')}</div>
+    </div>
+  </div>
+`,{feature:'F2 → official process',title:'A clean typed document, ready to sign',
+  status:['nonai','human'],what:'The approved template is filled with the confirmed answers and printed at the desk. The citizen signs by hand and submits it through the normal channel. A sworn statement would be signed in front of the authorised officer for légalisation de signature.',
+  why:'Whether the town hall accepts typed documents and approves the template library is a pilot condition we state openly.',risk:'Accountability',hint:'Click <b>Suivant : parler avec l\'agent</b>.'});
+
+add('f3-board','9 · F3 Talk — picture board',`
+  <div class="progress">F3 · PARLER AVEC L'AGENT · SANS IA</div>
+  <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Touchez une phrase</h2>
+    <div class="tabs"><span id="dirC" onclick="setDir('C')">Citoyen → Agent</span><span id="dirA" class="on" onclick="setDir('A')">Agent → Citoyen</span></div></div>
+  <div class="box ok" style="display:flex;gap:18px;align-items:center;margin-bottom:12px"><span id="bI" style="font-size:50px">✍️</span>
+    <div><div id="bF" style="font-size:30px;font-weight:700">Signez ici, s'il vous plaît.</div><div id="bA" class="ar" style="font-size:24px">امضي هنا من فضلك.</div></div></div>
+  <div class="board">
+    ${[['🔁','Pouvez-vous répéter ?','عاود من فضلك'],['✍️','Écrivez-le, s\'il vous plaît','اكتبهالي من فضلك'],['🐢','Parlez plus lentement','هدر بشوية'],['🦻','Je suis sourd / malentendant','أنا ما نسمعش مليح'],
+       ['❓','Je n\'ai pas compris','ما فهمتش'],['🪟','Quel guichet ?','واش من شباك؟'],['📷','Revenez avec une photo','ولي بتصويرة'],['✅','D\'accord, merci','مليح، يعطيك الصحة']]
+      .map(([i,f,a],k)=>`<div class="tile click" style="min-height:84px;padding:10px" onclick="board(${k})"><span style="font-size:22px">${i}</span><b>${f}</b><span class="ar">${a}</span></div>`).join('')}
+  </div>
+  <div class="row" style="margin-top:10px">${btn('⌨ Texte libre','msg:free','ghost')}${btn('Suivant : une demande que la tablette ne gère pas →','sg-unsupported','primary next')}</div>
+`,{feature:'F3 · Talk',title:'Big picture sentences, both ways',
+  status:['nonai','human'],what:'The agent taps "Sign here" and the citizen sees it in large text with a pictogram. The citizen taps "Please write it down" back. There are about 30 checked sentences, plus free text. Nothing is predicted or generated.',
+  why:'This is the route for deaf and speech-impaired citizens. It must keep working even if every AI part fails. It does not replace a sign-language interpreter when one is needed.',risk:'Fairness',hint:'Tap any sentence tile (the citizen answers), then click <b>Suivant</b>.'});
+
+add('sg-unsupported','10 · SAFEGUARD — unsupported request → agent',`
+  <div class="progress">TEST DE SÉCURITÉ · DEMANDE NON PRISE EN CHARGE</div>
+  <div class="label">Un autre citoyen a écrit · exemple pré-rempli</div>
+  <div class="field ar" style="font-size:24px;margin-bottom:14px">بغيت نبدل سميتي في الحالة المدنية</div>
+  <div class="box stop" style="font-size:19px;margin-bottom:14px">❔ <b>Je ne peux pas identifier ce service sur cette tablette.</b><br>Aucune procédure n'est proposée. L'agent d'accueil va vous orienter.<br><span class="ar">ما قدرتش نعرف هذي الخدمة. الموظف يوجهك.</span></div>
+  <div class="row">${btn('🖼️ Voir la liste des services','f1-pictures','ghost')}${btn('🙋 Appeler l\'agent','staffcall','primary next')}</div>
+  <div style="margin-top:14px"><span class="stamp">Rejet — aucune invention</span></div>
+`,{feature:'Safeguard · F1',title:'Out of scope → say so and hand over to a human',
+  status:['sim','risk','human'],what:'Changing a name in the civil-status register is not a supported service. Confidence falls below the threshold, so the tablet says it cannot help and calls the agent.',
+  why:'A classifier always outputs something. A rejection threshold tuned on test data stops it from confidently sending people to the wrong window.',risk:'Reliability',hint:'Click <b>Appeler l\'agent</b>, then <b>Terminer la séance</b> to reach screen 11.'});
+
+add('end','11 · End of session & data cleared',`
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;gap:14px">
+    <div style="font-size:60px">🔒</div>
+    <h2>Séance terminée</h2><div class="ar" style="font-size:22px">انتهت الجلسة</div>
+    <div class="box ok" style="font-size:17px;max-width:680px;text-align:left">
+      ✔ Réponses et document effacés de l'application<br>✔ Enregistrements vocaux effacés<br>✔ Aucune donnée envoyée sur Internet</div>
+    <div style="font-size:13px;color:var(--muted);max-width:680px">Conservé : seulement le nombre d'utilisations et de renvois vers l'agent — ni contenu personnel, ni suivi des agents.</div>
+    <div class="row">${btn('Nouvelle séance','welcome','primary next')}</div>
+  </div>
+`,{feature:'Built in · privacy',title:'Session-limited data',
+  status:['nonai'],what:'Answers, documents and voice recordings are cleared at the end of each session, on timeout or after a crash. Only anonymous usage counts are kept to measure the pilot. They do not monitor staff.',
+  why:'The tablet is shared, and people distrust giving data to the administration. Clearing the print queue still has to be tested on the real device, so we do not claim zero retention.',risk:'Privacy',hint:'End of the walkthrough. <b>Nouvelle séance</b> restarts it.'});
+
+add('f1-retry','Extra · F1 — explain again (attempt 2 of 2)',`
+  <div class="progress">F1 · EXPLIQUER AUTREMENT · ESSAI 2 SUR 2</div>
+  <h2>D'accord. Dites-nous en un peu plus</h2><div class="ar">مليح. زيد فسّرلنا شوية</div>
+  <div class="label">Vous avez dit</div>
+  <div class="field ar" style="font-size:20px;color:var(--muted);margin-bottom:10px;border-style:dashed">طلبو مني ورقة تثبت وين نسكن</div>
+  <div class="label">Ajoutez un détail · exemple pré-rempli</div>
+  <div class="row" style="align-items:stretch;gap:14px;margin-bottom:10px">
+    <div class="field ar" style="font-size:22px;flex:1">ورقة الإقامة تاع البلدية، طلبوها مني في الخدمة</div>
+    <button class="btn" style="flex:none;flex-direction:column;justify-content:center;width:170px" onclick="go('mic>f1-clarify')">🎙️ Maintenir pour parler<small style="font:700 11px var(--mono);color:var(--amber)">EXPÉRIMENTAL</small></button>
+  </div>
+  <div class="box" style="font-size:14px;margin-bottom:12px">ℹ️ Si la tablette ne comprend toujours pas, elle vous propose les images ou l'agent. Pas de troisième essai.</div>
+  <div class="row">${btn('Réessayer →','f1-clarify','primary next')}${btn('🖼️ Choisir avec des images','f1-pictures')}${btn('🙋 Appeler l\'agent','staffcall','ghost')}</div>
+`,{feature:'F1 · Find',title:'A short back-and-forth, then a human',
+  status:['sim','human'],what:'If the suggestion is wrong, the citizen says "No, that\'s not it" and explains again by typing or speaking. The tablet runs the classifier again on the old and new words together. Clarifying questions, like certificat vs fiche, are written in advance and approved by the town hall, never generated.',
+  why:'This is not a chatbot: the classifier picks from a fixed list, so endless questioning would not make it smarter and would tire elderly or low-literacy users. After 2 attempts it offers the picture menu or the agent.',risk:'Reliability · Autonomy',hint:'Click <b>Réessayer</b> (or try 🎙️).'});
+
+add('f1-pictures','Extra · F1 picture menu (no AI)',`
+  <div class="progress">F1 · CHOISIR AVEC DES IMAGES · SANS IA</div>
+  <h2>Touchez ce que vous cherchez</h2><div class="ar">اختار بالتصاور</div>
+  <div class="board" style="grid-template-columns:repeat(3,1fr)">
+    ${[['🏠','Certificat de résidence','شهادة الإقامة','f1-slip'],['🏡','Fiche de résidence','بطاقة الإقامة','msg:only'],['👶','Acte de naissance','شهادة الميلاد','msg:only'],['💍','Acte de mariage','عقد الزواج','msg:only'],['📘','Livret de famille','الدفتر العائلي','msg:only'],['🪪','Carte d\'identité','بطاقة التعريف','msg:only']]
+      .map(([i,f,a,g],k)=>`<div class="tile click${k===0?' nexttile':''}" style="min-height:104px" onclick="go('${g}')"><span style="font-size:34px">${i}</span><b>${f}</b><span class="ar">${a}</span></div>`).join('')}
+  </div>
+  <div style="font-size:12px;color:var(--muted);margin-top:10px">Liste d'exemple, à valider par la mairie. Chaque image a aussi un audio enregistré.</div>
+`,{feature:'F1 · picture menu',title:'For citizens who cannot type or speak',
+  status:['nonai'],what:'A picture menu of services with recorded audio. No AI is involved. Choosing a picture leads to the same slip with the documents to bring and the window.',
+  why:'Low-literacy citizens are never forced to type or speak. In this mock-up only the residence documents are scripted.',risk:'Fairness',hint:'Click <b>Certificat de résidence</b>.'});
+
+add('staffcall','Extra · the reception agent',`
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;gap:14px">
+    <div style="font-size:64px">🙋</div>
+    <h2>L'agent d'accueil arrive</h2><div class="ar" style="font-size:22px">موظف الاستقبال جاي يعاونك</div>
+    <div class="box" style="font-size:16px;max-width:620px">Vous gardez votre tour. Vos informations restent sur cet écran et ne sont pas lues à voix haute.</div>
+    <div class="row">${btn('Retour','welcome','ghost')}${btn('Terminer la séance','end','primary next')}</div>
+  </div>
+`,{feature:'Built in · the agent',title:'One trained agent, one tap away',
+  status:['human'],what:'One trained agent at the accessible desk helps, corrects mistakes and makes every official decision. Other staff are not asked to change how they work.',
+  why:'Human oversight and a guaranteed fallback. The tablet adds an option to the normal service; it never replaces staff or interpreters.',risk:'Autonomy',hint:'Click <b>Terminer la séance</b>.'});
+
+/* ---------- render ---------- */
+const order=S.map(s=>s.id);
+const MAIN=11;
+let cur=0;
+const statusChip={sim:['st-sim','SIMULATED AI OUTPUT'],nonai:['st-nonai','NO AI'],human:['st-human','HUMAN IN THE LOOP'],risk:['st-risk','SAFEGUARD']};
+function chrome(inner){
+  return `<div class="topbar"><div class="brand">🧭 Moussaïd El-Mouwaten <small>MAIRIE D'EXEMPLE · ACCUEIL ACCESSIBLE</small></div>
+    <div class="spacer"></div><button class="chip" style="cursor:pointer" onclick="go('msg:lang')">FR · <span class="ar">ع</span></button><button class="chip" style="cursor:pointer" onclick="go('audio')">🔊</button><button class="chip" style="cursor:pointer" onclick="bigText()">A+</button>
+    <button class="btn ghost" onclick="go('f3-board')">🗂️ Tableau</button>
+    <button class="btn staff" onclick="go('staffcall')">🙋 Agent · <span class="ar">الموظف</span></button>
+    <button class="btn ghost" onclick="go('end')">⏹ Terminer</button></div>
+    <div class="content">${inner}</div>
+    <div class="notice"><span>Cette tablette peut se tromper — les décisions officielles sont prises par le personnel.</span><span>Hors ligne · aucune donnée envoyée</span></div>`;
+}
+function render(){
+  const s=S[cur];
+  document.getElementById('screen').innerHTML=chrome(s.tab);
+  const p=s.panel;
+  const stepTxt=cur<MAIN?`STEP ${cur+1} / ${MAIN}`:'EXTRA SCREEN';
+  document.getElementById('panel').innerHTML=`
+    <div class="step">${stepTxt} · ${p.feature.toUpperCase()}</div>
+    <h3>${p.title}</h3>
+    ${p.hint?`<div class="hint">👉 ${p.hint}</div>`:''}
+    ${p.status.map(k=>`<span class="status ${statusChip[k][0]}">${statusChip[k][1]}</span>`).join('')}
+    <div class="k">What happens</div><div>${p.what}</div>
+    <div class="k">Why it is designed this way</div><div>${p.why}</div>
+    <div class="k">Linked risk (ethics slide)</div><div>${p.risk}</div>
+    <div class="nav">
+      <select onchange="go(this.value)">${S.map((x,i)=>`<option value="${x.id}" ${i===cur?'selected':''}>${x.label}</option>`).join('')}</select>
+      <button class="btn small ghost" onclick="step(-1)">← Back</button><button class="btn small primary" onclick="step(1)">Next →</button>
+    </div>`;
+  history.replaceState(null,'','#'+s.id);
+}
+const MSG={
+  audio:'🔊 Lecture de l\'audio enregistré (simulée dans la maquette)',
+  tts:'🔊 Voix de synthèse : lecture de vos réponses (simulée)',
+  print:'🖨️ Envoyé à l\'imprimante du bureau (simulé)',
+  lang:'Dans cette maquette, seuls les écrans en français sont montrés',
+  pick:'D\'accord : choisissez le bon document dans la bibliothèque ci-dessous',
+  only:'Dans cette maquette, seul l\'exemple mis en évidence est scripté',
+  free:'⌨ Le clavier s\'ouvrirait ici (texte libre, sans IA)'};
+let toastT;
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200);}
+function go(id){
+  if(id==='audio'||id==='tts'||id==='print'||id==='free')return toast(MSG[id]);
+  if(id.startsWith('msg:'))return toast(MSG[id.slice(4)]);
+  if(id.startsWith('lang>')){toast(MSG.lang);return setTimeout(()=>go(id.slice(5)),900);}
+  if(id.startsWith('print>')){toast(MSG.print);return setTimeout(()=>go(id.slice(6)),900);}
+  if(id.startsWith('mic>')){const l=document.getElementById('listen');l.classList.add('show');return setTimeout(()=>{l.classList.remove('show');go(id.slice(4));},1400);}
+  if(id==='fixdate')return fixDate();
+  const i=order.indexOf(id);if(i>=0){cur=i;render();}}
+function fixDate(){
+  const c=document.getElementById('dcell');c.classList.remove('bad');c.innerHTML='20/11/2026 <span style="color:var(--green);font-weight:700">✓ corrigé</span>';
+  document.getElementById('dfix').innerHTML='';
+  const b=document.getElementById('printbtn');b.disabled=false;b.classList.add('next');
+  const m=document.getElementById('printmsg');m.className='';m.style.cssText='font-size:14px;margin-top:8px;color:var(--green);font-weight:700';m.textContent='✔ Tout est correct — vous pouvez imprimer.';}
+const BOARD=[['🔁','Pouvez-vous répéter ?','عاود من فضلك'],['✍️','Écrivez-le, s\'il vous plaît','اكتبهالي من فضلك'],['🐢','Parlez plus lentement','هدر بشوية'],['🦻','Je suis sourd / malentendant','أنا ما نسمعش مليح'],['❓','Je n\'ai pas compris','ما فهمتش'],['🪟','Quel guichet ?','واش من شباك؟'],['📷','Revenez avec une photo','ولي بتصويرة'],['✅','D\'accord, merci','مليح، يعطيك الصحة']];
+function board(k){const [i,f,a]=BOARD[k];document.getElementById('bI').textContent=i;document.getElementById('bF').textContent=f;document.getElementById('bA').textContent=a;
+  document.querySelectorAll('.board .tile').forEach((t,j)=>t.classList.toggle('picked',j===k));setDir(k===6?'A':'C');}
+function setDir(d){document.getElementById('dirC').classList.toggle('on',d==='C');document.getElementById('dirA').classList.toggle('on',d==='A');}
+function bigText(){const c=document.querySelector('.content');c.style.zoom=c.style.zoom==='1.12'?'1':'1.12';}
+function step(d){cur=Math.max(0,Math.min(S.length-1,cur+d));render();}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);});
+if(new URLSearchParams(location.search).has('tablet'))document.documentElement.classList.add('tabletonly');
+const h=location.hash.slice(1);if(order.includes(h))cur=order.indexOf(h);
+render();
+/* fit the whole demo to any screen (laptop, projector, small window) */
+function fit(){
+  const st=document.querySelector('.stage');
+  if(document.documentElement.classList.contains('tabletonly')){st.style.zoom=1;return;}
+  const W=innerWidth, H=innerHeight-(document.querySelector('.disclaimer').offsetHeight||36);
+  const side=Math.min(W/1510, H/735), stack=Math.min(W/1110, H/1290);
+  const stacked=stack>side*1.15;
+  st.classList.toggle('stacked',stacked);
+  st.style.zoom=Math.min(1,stacked?stack:side);
+}
+addEventListener('resize',fit); fit();
+</script>
+</body>
+</html>
