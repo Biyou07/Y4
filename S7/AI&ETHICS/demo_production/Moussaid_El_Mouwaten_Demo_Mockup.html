@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moussaïd El-Mouwaten — Interactive mock-up (Section 1, Group 1)</title>
+<meta name="description" content="Interactive mock-up of Moussaïd El-Mouwaten, an offline accessible reception tablet for Algerian town halls. ENSIA AI & Ethics workshop, Track 5.">
+<style>
+  :root{
+    --brand:#0B6B47; --brand-700:#07523A; --brand-50:#EAF5EF; --brand-100:#CFE7DA;
+    --ink:#0E1A16; --ink-700:#2E3D37; --ink-500:#5B6B65; --ink-400:#8A9893;
+    --line:#E1E7E4; --line-2:#EDF1EF; --surface:#FFFFFF; --surface-2:#F6F8F7; --page:#E9EEEB;
+    --danger:#C42636; --danger-700:#A11D2B; --danger-50:#FDEDEF;
+    --warn:#9A5800; --warn-50:#FFF6E3; --warn-100:#F6DEB0;
+    --info:#1D5DA8; --info-50:#EBF2FB;
+    --accent:#F2B000;
+    --r-sm:8px; --r:12px; --r-lg:16px; --r-xl:22px;
+    --sh-1:0 1px 2px rgba(14,26,22,.06),0 1px 3px rgba(14,26,22,.08);
+    --sh-2:0 4px 12px rgba(14,26,22,.08),0 2px 4px rgba(14,26,22,.05);
+    --sh-3:0 24px 60px rgba(14,26,22,.22),0 8px 20px rgba(14,26,22,.12);
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif;
+    --ar:"Noto Naskh Arabic","Geeza Pro","Segoe UI","Noto Sans Arabic",Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono","Segoe UI Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--page);font:15px/1.45 var(--sans);color:var(--ink);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  button{font:inherit;color:inherit}
+  .ar{font-family:var(--ar);direction:rtl;unicode-bidi:isolate}
+  svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ---------- page chrome ---------- */
+  .disclaimer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:9px 22px;background:var(--ink);color:#DDE7E2;font-size:13px}
+  .disclaimer .pill{display:inline-flex;align-items:center;gap:6px;background:#2B3A34;color:#fff;font:600 11px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:6px 9px;border-radius:999px;margin-right:10px}
+  .disclaimer b{color:#fff;font-weight:600}
+  .disclaimer .kbd{display:inline-block;border:1px solid #4A5A53;border-bottom-width:2px;border-radius:5px;padding:0 5px;font:600 11px/17px var(--mono);color:#fff;margin:0 2px}
+  .stage{display:flex;gap:24px;padding:20px;align-items:flex-start;justify-content:center}
+  .stage.stacked{flex-direction:column;align-items:center}
+  .stage.stacked .panel{width:1064px}
+
+  /* ---------- device ---------- */
+  .tablet{position:relative;width:1064px;flex:none;background:#151C19;border-radius:36px;padding:20px;box-shadow:var(--sh-3),inset 0 0 0 1px #2A332F}
+  .tablet::before{content:"";position:absolute;top:8px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#2E3A35}
+  .screen{width:1024px;height:640px;background:var(--surface);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+  .statusbar{height:26px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:var(--brand-700);color:#E4F1EA;font:600 12px var(--sans)}
+  .statusbar .r{display:flex;align-items:center;gap:10px}
+  .statusbar svg.i{width:15px;height:15px}
+  .appbar{height:62px;flex:none;display:flex;align-items:center;gap:10px;padding:0 16px 0 18px;border-bottom:1px solid var(--line);background:var(--surface)}
+  .logo{width:36px;height:36px;border-radius:10px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+  .logo svg.i{width:21px;height:21px}
+  .brand{display:flex;flex-direction:column;line-height:1.15;margin-left:2px}
+  .brand b{font-size:16px;font-weight:700;letter-spacing:-.01em}
+  .brand small{font-size:12px;color:var(--ink-500)}
+  .spacer{flex:1}
+  .iconbtn{height:38px;min-width:38px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink-700)}
+  .iconbtn:hover{background:var(--surface-2)}
+  .iconbtn svg.i{width:18px;height:18px}
+  .sep{width:1px;height:28px;background:var(--line);margin:0 4px}
+  .content{flex:1;display:flex;flex-direction:column;padding:22px 32px 20px;overflow:hidden;position:relative;animation:enter .28s ease-out}
+  @keyframes enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .notice{flex:none;height:32px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px;border-top:1px solid var(--line);background:var(--surface-2);font-size:12px;color:var(--ink-500)}
+  .notice span{display:inline-flex;align-items:center;gap:6px}
+  .notice svg.i{width:14px;height:14px}
+
+  /* ---------- type ---------- */
+  .overline{display:inline-flex;align-items:center;gap:8px;font:600 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--brand);margin-bottom:8px}
+  .overline .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+  .overline.muted{color:var(--ink-500)}
+  .overline.danger{color:var(--danger)}
+  .hd{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:18px}
+  h1{margin:0;font-size:26px;line-height:1.2;font-weight:700;letter-spacing:-.015em}
+  .sub{font-size:19px;color:var(--ink-500);white-space:nowrap}
+  .label{font:600 12px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-500);margin:0 0 7px}
+  .muted{color:var(--ink-500)}
+  .small{font-size:13px}
+
+  /* ---------- buttons ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 20px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:16px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s,transform .05s;text-align:left;white-space:nowrap}
+  .btn:hover{background:var(--surface-2);border-color:#CCD6D1}
+  .btn:active{transform:translateY(1px)}
+  .btn:focus-visible,.tile:focus-visible,.iconbtn:focus-visible{outline:3px solid var(--info);outline-offset:2px}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:var(--sh-1)}
+  .btn.primary:hover{background:var(--brand-700);border-color:var(--brand-700)}
+  .btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+  .btn.danger:hover{background:var(--danger-700)}
+  .btn.ghost{background:transparent;border-color:transparent;color:var(--ink-700)}
+  .btn.ghost:hover{background:var(--surface-2)}
+  .btn.sm{min-height:38px;padding:0 14px;font-size:14px;border-radius:10px}
+  .btn.sm svg.i{width:17px;height:17px}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .btn .tag{font:700 10px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--warn);background:var(--warn-50);border:1px solid var(--warn-100);padding:2px 6px;border-radius:999px}
+  .btn.voice{flex-direction:column;gap:6px;min-width:172px;padding:10px 16px;border-style:dashed;border-color:#B9C6C0}
+  .btn.voice .mic{width:40px;height:40px;border-radius:50%;background:var(--brand-50);color:var(--brand);display:flex;align-items:center;justify-content:center}
+  .btn.voice span.l{font-size:14px}
+  .btn.staff{min-height:38px;padding:0 14px;font-size:14px;border-radius:10px;background:var(--danger);border-color:var(--danger);color:#fff}
+  .btn.staff:hover{background:var(--danger-700)}
+  .btn.staff svg.i{width:18px;height:18px}
+  .next{position:relative;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--accent)!important;animation:ring 1.8s ease-in-out infinite}
+  @keyframes ring{0%,100%{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--accent)}50%{box-shadow:0 0 0 3px #fff,0 0 0 10px rgba(242,176,0,.35)}}
+  .tabletonly .next{box-shadow:none!important;animation:none}
+  .tabletonly .btn.primary.next{box-shadow:var(--sh-1)!important}
+  .actions{margin-top:auto;padding-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .actions .push{margin-left:auto}
+  .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+
+  /* ---------- surfaces ---------- */
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px 20px}
+  .alert{display:flex;gap:12px;align-items:flex-start;border-radius:var(--r);padding:13px 16px;border:1px solid;font-size:15px}
+  .alert svg.i{margin-top:1px}
+  .alert.ok{background:var(--brand-50);border-color:var(--brand-100);color:#123F2E}
+  .alert.ok svg.i{color:var(--brand)}
+  .alert.warn{background:var(--warn-50);border-color:var(--warn-100);color:#4F3300}
+  .alert.warn svg.i{color:var(--warn)}
+  .alert.stop{background:var(--danger-50);border-color:#F3C3C9;color:#5A0E17}
+  .alert.stop svg.i{color:var(--danger)}
+  .alert.info{background:var(--info-50);border-color:#CADCF2;color:#123A66}
+  .alert.info svg.i{color:var(--info)}
+  .alert .ar{display:block;margin-top:4px}
+  .badge{display:inline-flex;align-items:center;gap:6px;font:600 12px var(--sans);padding:5px 10px;border-radius:999px;border:1px solid;white-space:nowrap}
+  .badge svg.i{width:14px;height:14px}
+  .badge.warn{background:var(--warn-50);border-color:var(--warn-100);color:var(--warn)}
+  .badge.ok{background:var(--brand-50);border-color:var(--brand-100);color:var(--brand)}
+  .badge.stop{background:var(--danger-50);border-color:#F3C3C9;color:var(--danger)}
+  .badge.neutral{background:var(--surface-2);border-color:var(--line);color:var(--ink-700)}
+  .field{display:flex;align-items:center;gap:12px;border:1.5px solid #C9D4CF;border-radius:var(--r);padding:12px 16px;font-size:20px;background:var(--surface);min-height:60px;box-shadow:inset 0 1px 2px rgba(14,26,22,.04)}
+  .field.focus{border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-50)}
+  .field.ghosted{border-style:dashed;color:var(--ink-500);background:var(--surface-2);font-size:18px;min-height:50px}
+  .field .ph{margin-left:auto;font-size:12px;color:var(--ink-400);white-space:nowrap}
+  .field.ar{justify-content:flex-start}
+  .field.ar .ph{margin-left:0;margin-right:auto}
+  .hl{background:#FFE7A3;border-radius:4px;padding:0 4px}
+  .meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--ink-500)}
+
+  /* ---------- tiles ---------- */
+  .tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;background:var(--surface);cursor:pointer;box-shadow:var(--sh-1);transition:border-color .15s,box-shadow .15s,background .15s}
+  .tile:hover{border-color:var(--brand-100);box-shadow:var(--sh-2)}
+  .tile .ic{width:38px;height:38px;border-radius:10px;background:var(--brand-50);color:var(--brand);display:flex;align-items:center;justify-content:center;margin-bottom:2px}
+  .tile b{font-size:15px;line-height:1.25}
+  .tile .ar{font-size:15px;color:var(--ink-500)}
+  .tile.picked{border-color:var(--brand);background:var(--brand-50);box-shadow:0 0 0 2px var(--brand-100)}
+  .tile.nexttile{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--accent)}
+  .tabletonly .tile.nexttile{box-shadow:var(--sh-1)}
+  .board{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+
+  /* ---------- specific ---------- */
+  .lang{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  .lang .btn{min-height:74px;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:10px 18px;font-size:18px}
+  .lang .btn small{font-size:12px;font-weight:500;opacity:.8}
+  .suggest{display:flex;gap:20px;align-items:center;padding:20px;border-radius:var(--r-lg);background:linear-gradient(180deg,#F3FAF6,#FFFFFF);border:1px solid var(--brand-100);margin-bottom:14px}
+  .suggest .art{width:96px;height:96px;border-radius:20px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:var(--sh-2)}
+  .suggest .art svg.i{width:48px;height:48px;stroke-width:1.75}
+  .suggest h1{font-size:28px}
+  .conf{display:inline-flex;align-items:center;gap:8px}
+  .conf .bar{width:64px;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+  .conf .bar i{display:block;height:100%;width:58%;background:var(--warn);border-radius:99px}
+  .choice{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .choice .btn{min-height:56px;justify-content:flex-start;font-size:17px}
+  .slip{position:relative;flex:1;align-self:flex-start;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--sh-2);overflow:hidden}
+  .slip .top{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:var(--surface-2);border-bottom:1px dashed #C9D4CF}
+  .slip .body{display:grid;grid-template-columns:1fr 230px;gap:0}
+  .slip ul{list-style:none;margin:0;padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+  .slip li{display:flex;gap:12px;align-items:center;font-size:17px}
+  .slip li .ic{width:36px;height:36px;border-radius:10px;background:var(--brand-50);color:var(--brand);display:flex;align-items:center;justify-content:center;flex:none}
+  .slip .win{border-left:1px dashed #C9D4CF;padding:16px 20px;display:flex;flex-direction:column;justify-content:center}
+  .slip .win b{white-space:nowrap;font:800 40px/1 var(--sans);color:var(--brand);letter-spacing:-.02em;margin:4px 0}
+  .slip .foot{padding:10px 20px;border-top:1px solid var(--line-2);font-size:12px;color:var(--ink-500);display:flex;align-items:center;gap:6px}
+  .side{width:300px;flex:none;display:flex;flex-direction:column;gap:10px}
+  .side .btn{justify-content:flex-start;white-space:normal;padding:12px 18px;line-height:1.25}
+  .review{border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+  .review .r{display:grid;grid-template-columns:200px 1fr auto;align-items:center;gap:12px;padding:0 16px;min-height:50px;border-bottom:1px solid var(--line-2);font-size:16px}
+  .review .r:last-child{border-bottom:0}
+  .review .k{font-size:13px;color:var(--ink-500);font-weight:600}
+  .review .bad{background:var(--danger-50);margin:0 -16px;padding:0 16px;min-height:50px;display:flex;align-items:center;color:var(--danger);font-weight:600;gap:8px}
+  .review .bad svg.i{width:18px;height:18px}
+  .okline{color:var(--brand);font-weight:600;display:inline-flex;align-items:center;gap:6px}
+  .okline svg.i{width:18px;height:18px}
+  .err{color:var(--danger);font-weight:600;display:inline-flex;align-items:center;gap:6px;font-size:14px}
+  .err svg.i{width:16px;height:16px}
+  .paper{width:322px;flex:none;border-radius:6px;overflow:hidden;box-shadow:var(--sh-3);transform:rotate(-1deg);border:1px solid var(--line)}
+  .paper svg{display:block;width:100%;height:auto}
+  .seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:3px}
+  .seg span{font:600 13px var(--sans);padding:6px 12px;border-radius:8px;color:var(--ink-500);cursor:pointer}
+  .seg span.on{background:var(--surface);color:var(--ink);box-shadow:var(--sh-1)}
+  .display{display:flex;gap:18px;align-items:center;padding:16px 20px;border-radius:var(--r-lg);background:var(--brand);color:#fff;margin-bottom:14px;box-shadow:var(--sh-2)}
+  .display .ic{width:62px;height:62px;border-radius:16px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;flex:none}
+  .display .ic svg.i{width:32px;height:32px}
+  .display .f{font-size:28px;font-weight:700;letter-spacing:-.01em}
+  .display .a{font-size:23px;opacity:.9}
+  .board.compact .tile{padding:11px 12px;gap:3px}
+  .board.compact .tile .ic{width:32px;height:32px;border-radius:9px}
+  .board.compact .tile .ic svg.i{width:18px;height:18px}
+  .board.compact .tile b{font-size:14px}
+  .board.compact .tile .ar{font-size:14px}
+  .center{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;text-align:center;gap:12px}
+  .hero-ic{width:84px;height:84px;border-radius:24px;display:flex;align-items:center;justify-content:center;background:var(--brand-50);color:var(--brand);margin-bottom:4px}
+  .hero-ic svg.i{width:42px;height:42px;stroke-width:1.75}
+  .hero-ic.agent{background:var(--danger-50);color:var(--danger)}
+  .checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;text-align:left}
+  .checks li{display:flex;gap:10px;align-items:center;font-size:16px}
+  .checks svg.i{color:var(--brand)}
+
+  /* ---------- overlays ---------- */
+  .toast{position:absolute;left:50%;bottom:66px;transform:translate(-50%,8px);display:flex;align-items:center;gap:10px;background:#16231E;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;font-weight:500;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:9;max-width:78%;box-shadow:var(--sh-3)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast svg.i{color:#8FE0B5}
+  .listen{position:absolute;inset:20px;border-radius:14px;background:rgba(10,22,18,.55);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:8}
+  .listen.show{display:flex}
+  .listen .box{background:var(--surface);border-radius:var(--r-xl);padding:30px 44px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:var(--sh-3)}
+  .listen .orb{width:84px;height:84px;border-radius:50%;background:var(--danger);color:#fff;display:flex;align-items:center;justify-content:center;animation:orb 1.2s ease-in-out infinite}
+  .listen .orb svg.i{width:38px;height:38px}
+  @keyframes orb{0%,100%{box-shadow:0 0 0 0 rgba(196,38,54,.35)}50%{box-shadow:0 0 0 18px rgba(196,38,54,0)}}
+  .wave{display:flex;gap:4px;align-items:center;height:28px}
+  .wave i{width:5px;border-radius:3px;background:var(--brand);animation:wave 1s ease-in-out infinite}
+  .wave i:nth-child(1){animation-delay:-.9s}.wave i:nth-child(2){animation-delay:-.7s}.wave i:nth-child(3){animation-delay:-.5s}.wave i:nth-child(4){animation-delay:-.3s}.wave i:nth-child(5){animation-delay:-.1s}
+  @keyframes wave{0%,100%{height:6px}50%{height:28px}}
+  .listen b{font-size:20px}
+  .listen small{color:var(--ink-500)}
+
+  /* ---------- presenter panel ---------- */
+  .panel{width:390px;flex:none;background:var(--surface);border-radius:var(--r-xl);box-shadow:var(--sh-2);overflow:hidden;display:flex;flex-direction:column;max-height:680px}
+  .panel .pb{flex:1;overflow:auto}
+  .panel .ph{padding:18px 22px 14px;border-bottom:1px solid var(--line-2)}
+  .panel .step{display:flex;justify-content:space-between;align-items:center;font:600 12px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-500)}
+  .panel .prog{height:4px;border-radius:99px;background:var(--line-2);margin-top:10px;overflow:hidden}
+  .panel .prog i{display:block;height:100%;background:var(--brand);border-radius:99px;transition:width .3s}
+  .panel h3{margin:12px 0 0;font-size:20px;line-height:1.25;letter-spacing:-.01em}
+  .panel .pb{padding:14px 22px 18px;font-size:14px;line-height:1.5;color:var(--ink-700)}
+  .hint{display:flex;gap:10px;background:#FFF8E1;border:1px solid #F6E0A0;border-radius:var(--r);padding:10px 12px;font-size:14px;color:#4F3B00;margin-bottom:12px}
+  .hint svg.i{width:18px;height:18px;color:#B68100;margin-top:1px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+  .st{font:700 11px var(--sans);letter-spacing:.05em;text-transform:uppercase;padding:4px 8px;border-radius:6px}
+  .st-sim{background:var(--warn-50);color:var(--warn)}
+  .st-nonai{background:var(--surface-2);color:var(--ink-700);box-shadow:inset 0 0 0 1px var(--line)}
+  .st-human{background:var(--brand-50);color:var(--brand)}
+  .st-risk{background:var(--danger-50);color:var(--danger)}
+  .panel .k{font:600 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-400);margin:14px 0 4px}
+  .panel .nav{display:flex;gap:8px;padding:14px 22px 18px;border-top:1px solid var(--line-2);background:var(--surface-2);flex-wrap:wrap}
+  .panel .nav select{flex:1 1 100%;font:14px var(--sans);padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+  .panel .nav .btn{flex:1}
+
+  .tabletonly .disclaimer,.tabletonly .panel{display:none}
+  .tabletonly .stage{padding:0}
+  .tabletonly,.tabletonly body{background:#151C19}
+  .tabletonly .tablet{box-shadow:none;border-radius:0}
+  .tabletonly .content{animation:none}
+</style>
+</head>
+<body>
+<div class="disclaimer">
+  <span><span class="pill">Mock-up</span><b>All AI outputs are pre-scripted (simulated)</b> · Synthetic data · Example content</span>
+  <span>Click the button outlined in yellow · or press <span class="kbd">←</span><span class="kbd">→</span></span>
+</div>
+<div class="stage">
+  <div class="tablet"><div class="screen" id="screen"></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="listen" id="listen"><div class="box"><div class="orb" id="orb"></div><div class="wave"><i></i><i></i><i></i><i></i><i></i></div><b>J'écoute…</b><small>Reconnaissance vocale simulée</small></div></div></div>
+  <aside class="panel" id="panel" aria-label="Presenter notes"></aside>
+</div>
+
+<script>
+/* ---------- icons (stroke, 24px grid) ---------- */
+const P={
+  compass:'<circle cx="12" cy="12" r="10"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/>',
+  arrowR:'<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>', arrowL:'<path d="M19 12H5"/><path d="m11 18-6-6 6-6"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>', checkC:'<circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>',
+  mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><path d="M12 18v4"/>',
+  vol:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>',
+  print:'<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+  home:'<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+  file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+  clip:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+  send:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
+  mega:'<path d="m3 11 18-5v12L3 14z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+  stamp:'<path d="M5 22h14"/><path d="M19.3 13.7a2.5 2.5 0 0 0-1.8-.7h-11A2.5 2.5 0 0 0 4 15.5V17a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1.5c0-.7-.3-1.3-.7-1.8z"/><path d="M14 13V8.5C14 7 15 7 15 5a3 3 0 0 0-6 0c0 2 1 2 1 3.5V13"/>',
+  building:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/>',
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  alert:'<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  help:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+  xc:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+  lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>',
+  kbd:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/>',
+  undo:'<path d="M3 12a9 9 0 1 0 9-9 9.8 9.8 0 0 0-6.7 2.7L3 8"/><path d="M3 3v5h5"/>',
+  pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3-3a2 2 0 0 0-2.8 0L6 21"/>',
+  hand:'<path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/>',
+  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+  wifiOff:'<path d="M12 20h.01"/><path d="M8.5 16.4a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 5.2-2.7"/><path d="M19 12.9a10 10 0 0 0-2.1-1.5"/><path d="M2 8.8a15 15 0 0 1 4.2-2.6"/><path d="M22 8.8A15 15 0 0 0 11 4.9"/><path d="m2 2 20 20"/>',
+  batt:'<rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2"/><path d="M5 10h9v4H5z" fill="currentColor" stroke="none"/>',
+  globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20"/>',
+  id:'<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2.5"/><path d="M14 10h4"/><path d="M14 14h4"/>',
+  paperclip:'<path d="m21.4 11-9.2 9.2a6 6 0 0 1-8.5-8.5l8.6-8.6a4 4 0 0 1 5.7 5.7l-8.6 8.6a2 2 0 0 1-2.8-2.8l8.5-8.5"/>',
+  pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+  spark:'<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/>',
+  ear:'<path d="M6 18.5a3.5 3.5 0 1 0 7 0c0-1.6.9-2.5 2-3.5"/><path d="M6 8.5c0-.8.1-1.5.4-2.1"/><path d="M8.8 3.2A6.5 6.5 0 0 1 19 8.5c0 1.6-.4 2.8-1.1 3.8"/><path d="m2 2 20 20"/>',
+  slow:'<path d="m12 14 4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>',
+  cam:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
+  thumb:'<path d="M7 10v12"/><path d="M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.8a2 2 0 0 0 1.8-1.1L12 2a3.1 3.1 0 0 1 3 3.9z"/>',
+  heart:'<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
+  book:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
+  smile:'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+  text:'<path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/>',
+  trash:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  cloudOff:'<path d="m2 2 20 20"/><path d="M5.8 5.8A7 7 0 0 0 9 20h8.5a4.5 4.5 0 0 0 2.5-.8"/><path d="M21.5 15.5A4.5 4.5 0 0 0 17.5 10h-1.8A7 7 0 0 0 9.3 5.1"/>'
+};
+const ic=(n,s)=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${s?` style="width:${s}px;height:${s}px"`:''}>${P[n]}</svg>`;
+
+/* ---------- fictitious complaint letter (SVG) ---------- */
+function letter(){
+  const t=(x,y,s,o)=>`<text x="${x}" y="${y}" font-family="${(o&&o.f)||'Times New Roman'}" font-size="${(o&&o.size)||14}" ${o&&o.b?'font-weight="700"':''} ${o&&o.u?'text-decoration="underline"':''} ${o&&o.anchor?`text-anchor="${o.anchor}"`:''} fill="${(o&&o.c)||'#111'}">${s}</text>`;
+  return `<svg viewBox="0 0 600 800" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="800" fill="#fff"/>
+  ${t(40,60,'MESSAOUDI Yacine')}${t(40,80,'12, rue Fictive')}${t(40,100,"Commune d'Exemple")}${t(40,120,'Tél. : 0000 00 00 00')}
+  ${t(560,60,"Commune d'Exemple, le 08/12/2026",{anchor:'end'})}
+  ${t(560,170,'À Monsieur le Président',{anchor:'end',b:1})}
+  ${t(560,190,"de l'Assemblée Populaire Communale",{anchor:'end',b:1})}
+  ${t(560,210,"de la Commune d'Exemple",{anchor:'end',b:1})}
+  ${t(40,265,'Objet : ',{b:1,u:1})}${t(100,265,"Réclamation concernant l'éclairage public")}
+  ${t(40,320,'Monsieur le Président,')}
+  ${t(70,355,"J'ai l'honneur de porter à votre connaissance que l'éclairage public")}
+  ${t(40,377,"de la rue Fictive ne fonctionne plus depuis le 20/11/2026.")}
+  ${t(70,410,"Je vous prie de bien vouloir faire le nécessaire.")}
+  ${t(70,445,"Veuillez agréer, Monsieur le Président, l'expression de mes")}
+  ${t(40,467,"salutations distinguées.")}
+  ${t(420,530,"Signature",{anchor:'middle'})}
+  <rect x="340" y="540" width="160" height="60" fill="none" stroke="#999" stroke-dasharray="4 3"/>
+  ${t(420,575,'(à la main)',{anchor:'middle',size:12,c:'#888'})}
+  ${t(300,760,'DOCUMENT FICTIF — DÉMONSTRATION ENSIA — DONNÉES INVENTÉES',{anchor:'middle',f:'Courier New',size:11,c:'#9A1B1B'})}
+  <text x="300" y="430" text-anchor="middle" font-family="Arial" font-size="70" fill="#C8102E" opacity=".07" transform="rotate(-30 300 430)">EXEMPLE</text></svg>`;
+}
+
+/* ---------- building blocks ---------- */
+const S=[];
+const add=(id,label,tab,panel)=>S.push({id,label,tab,panel});
+const btn=(t,go,cls='',dis,icon)=>{const i=icon?ic(icon):'',tr=icon==='arrowR';return `<button class="btn ${cls}" ${dis?'disabled':''} onclick="go('${go}')">${tr?'':i}<span>${t}</span>${tr?i:''}</button>`;};
+const hd=(over,title,ar,tone)=>`<div class="overline ${tone||''}"><span class="dot"></span>${over}</div><div class="hd"><h1>${title}</h1><div class="sub ar">${ar}</div></div>`;
+const voice=(go,label='Maintenir pour parler')=>`<button class="btn voice" onclick="go('${go}')"><span class="mic">${ic('mic')}</span><span class="l">${label}</span><span class="tag">Expérimental</span></button>`;
+const tile=(icon,f,a,onclick,extra='')=>`<button class="tile click${extra}" onclick="${onclick}"><span class="ic">${ic(icon)}</span><b>${f}</b><span class="ar">${a}</span></button>`;
+
+const BOARD=[['undo','Pouvez-vous répéter ?','عاود من فضلك'],['pen','Écrivez-le, s\'il vous plaît','اكتبهالي من فضلك'],['slow','Parlez plus lentement','هدر بشوية'],['ear','Je suis sourd / malentendant','أنا ما نسمعش مليح'],['help','Je n\'ai pas compris','ما فهمتش'],['pin','Quel guichet ?','واش من شباك؟'],['cam','Revenez avec une photo','ولي بتصويرة'],['thumb','D\'accord, merci','مليح، يعطيك الصحة']];
+/* ---------- screens ---------- */
+add('welcome','1 · Welcome, notice & language',`
+  ${hd('Accueil accessible','Bienvenue à la mairie','مرحبا بكم في البلدية')}
+  <div class="alert ok" style="margin-bottom:18px">${ic('info')}<div>Cette tablette vous aide ; <b>elle peut se tromper.</b> Vous pouvez corriger ou arrêter à tout moment et demander l'agent d'accueil. Les décisions officielles sont prises par le personnel.
+    <span class="ar">هذه اللوحة تعاونك وتقدر تغلط. تقدر تصحح ولا تحبس وقتما حبيت وتطلب الموظف. القرار الرسمي عند الإدارة.</span></div></div>
+  <div class="label">Langue de l'écran · لغة الشاشة</div>
+  <div class="lang">
+    <button class="btn primary next" onclick="go('f1-input')"><span>Français</span><small>Texte + audio</small></button>
+    <button class="btn" onclick="go('lang>f1-input')"><span class="ar">العربية</span><small>Texte + audio</small></button>
+    <button class="btn" onclick="go('lang>f1-input')"><span><span class="ar">الدارجة</span> · Darja</span><small>Texte + audio</small></button>
+    <button class="btn" onclick="go('lang>f1-input')"><span>Tamaziɣt</span><small>Audio enregistré · 1 variante</small></button>
+  </div>
+  <div class="actions">${btn('Je préfère parler à l\'agent · <span class="ar">نحب نهدر مع الموظف</span>','staffcall','',0,'hand')}<span class="small muted">Refuser la tablette ne vous fait pas perdre votre tour.</span></div>
+`,{feature:'Built in · languages · agent',title:'An honest notice, then a free choice',
+  status:['nonai','human'],what:'The tablet sits at one accessible reception desk of the town hall (baladiya), with one trained agent. The citizen hears and reads that it can make mistakes, then picks a language. Every screen is designed to exist in French, standard Arabic and Darja, plus one Tamazight variety as recorded audio (this mock-up shows French only). All wording is to be checked by native speakers before any pilot.',
+  why:'Using the tablet is optional. Refusing it never costs the citizen their turn.',risk:'Autonomy',hint:'Choose <b>Français</b>.'});
+
+add('f1-input','2 · F1 Find — type, speak or tap pictures',`
+  ${hd('F1 · Trouver ce qu\'il faut apporter','Que venez-vous faire aujourd\'hui ?','واش جيت تدير اليوم؟')}
+  <div class="label">Votre demande</div>
+  <div class="row" style="align-items:stretch;gap:14px;flex-wrap:nowrap;margin-bottom:10px">
+    <div class="field focus ar" style="flex:1;font-size:24px">طلبو مني ورقة تثبت وين نسكن<span class="ph">Exemple pré-rempli</span></div>
+    ${voice('mic>f1-clarify')}
+  </div>
+  <div class="meta" style="margin-bottom:14px">${ic('text',16)} Arabizi accepté aussi : <span style="font-family:var(--mono);font-size:13px">tlabou menni wra9a tethbet win nskoun</span></div>
+  <div class="alert warn">${ic('alert')}<div>Ne dites pas et n'écrivez pas votre numéro d'identité ni d'autres informations personnelles.</div></div>
+  <div class="actions">${btn('Je préfère choisir avec des images','f1-pictures','',0,'image')}<span class="push"></span>${btn('Continuer','f1-clarify','primary next',0,'arrowR')}</div>
+`,{feature:'F1 · Find',title:'Type it, say it, or tap pictures',
+  status:['sim'],what:'Planned AI: a text classifier trained by our team on example requests in Darja (Arabic script and Arabizi), French and standard Arabic. Speaking is an experimental option: speech recognition turns the voice into text, and the same classifier reads it. The picture menu uses no AI.',
+  why:'Elderly and low-literacy citizens would rather speak than type. Darja speech is hard for small models, so voice input is switched on only if it passes a test on recorded Darja requests. Pictures are always available.',risk:'Reliability · Fairness',hint:'Click <b>Continuer</b>. You can also try the microphone or the picture menu.'});
+
+add('f1-clarify','3 · F1 — suggestion, confirmed by picture + audio',`
+  <div class="overline"><span class="dot"></span>F1 · Suggestion</div>
+  <div class="suggest">
+    <div class="art">${ic('home')}</div>
+    <div style="flex:1">
+      <div class="row" style="justify-content:space-between;align-items:baseline;flex-wrap:nowrap"><h1>Documents de résidence ?</h1><span class="sub ar">وثائق الإقامة؟</span></div>
+      <div class="meta" style="margin-top:10px">${btn('Écouter','audio','sm',0,'vol')}<span class="conf"><span class="bar"><i></i></span>Confiance moyenne</span>
+        <span>Mots pris en compte : <span class="ar"><span class="hl">ورقة</span> <span class="hl">تثبت</span> <span class="hl">نسكن</span></span></span></div>
+    </div>
+  </div>
+  <div class="alert warn" style="margin-bottom:14px">${ic('help')}<div><b>Deux documents existent :</b> le certificat de résidence et la fiche de résidence. Le bon document dépend de <b>l'usage</b> que vous en ferez.
+    <span class="ar">كاين جوج وثائق. الوثيقة الصحيحة تتعلق بواش راك حاب تديرها.</span></div></div>
+  <div class="choice">${btn('Certificat de résidence','f1-slip','primary next',0,'home')}${btn('Fiche de résidence','msg:only','',0,'clip')}</div>
+  <div class="actions">${btn('Non, ce n\'est pas ça — expliquer autrement','f1-retry','ghost',0,'undo')}<span class="push"></span>${btn('Je ne sais pas → demander à l\'agent','staffcall','ghost',0,'hand')}</div>
+`,{feature:'F1 · Find',title:'The AI suggests, and asks before choosing',
+  status:['sim','human'],what:'Example output, pre-scripted. The suggestion is shown as a picture with recorded audio, so a citizen who cannot read can still confirm it. The tablet also shows the words it used and how confident it is.',
+  why:'The Ministry of the Interior distinguishes the certificat from the fiche de résidence, so a vague request cannot decide which one is needed. The tablet asks instead of guessing.',risk:'Reliability',hint:'Click <b>Certificat de résidence</b>. (Or try <b>Non, ce n\'est pas ça</b> to see how the citizen explains again.)'});
+
+add('f1-slip','4 · F1 — slip: documents to bring + window',`
+  ${hd('F1 · Votre fiche','Ce qu\'il faut apporter','الأوراق اللي لازم تجيبها')}
+  <div class="row" style="align-items:stretch;gap:20px;flex-wrap:nowrap;flex:1;min-height:0">
+    <div class="slip">
+      <div class="top"><b style="font-size:17px">Certificat de résidence</b><span class="badge warn">${ic('alert')}Exemple · à valider par la mairie</span></div>
+      <div class="body">
+        <ul>
+          <li><span class="ic">${ic('id')}</span>Pièce d'identité en cours de validité</li>
+          <li><span class="ic">${ic('paperclip')}</span><span>Justificatif selon le cas — <i class="muted">à préciser par l'agent</i></span></li>
+        </ul>
+        <div class="win"><span class="label" style="margin:0">Où aller</span><b>Guichet 3</b><span class="muted">État civil (exemple)</span></div>
+      </div>
+      <div class="foot">${ic('shield',14)} Source et date de mise à jour affichées, gérées par un responsable désigné de la mairie.</div>
+    </div>
+    <div class="side">
+      ${btn('Imprimer cette fiche','print','',0,'print')}
+      ${btn('Écouter en Darja','audio','',0,'vol')}
+      <div style="flex:1"></div>
+      ${btn('Autre besoin : préparer un document','f2-describe','primary next',0,'pen')}
+    </div>
+  </div>
+`,{feature:'F1 → output',title:'Come once, with the right papers',
+  status:['nonai'],what:'The documents and window come from content the town hall verified and keeps on the tablet. No AI writes anything. The slip can be printed or heard in Darja.',
+  why:'The real pain is being sent back for one missing paper ("come back tomorrow"). The lists in this demo are examples the town hall must validate and keep up to date.',risk:'Accountability',hint:'Try print or listen, then click <b>Autre besoin : préparer un document</b> (a second need, F2).'});
+
+add('f2-describe','5 · F2 Write — which document?',`
+  ${hd('F2 · Préparer un document','Quel document voulez-vous préparer ?','واش من وثيقة تحب تحضّر؟')}
+  <div class="row" style="align-items:stretch;gap:14px;flex-wrap:nowrap;margin-bottom:12px">
+    <div class="field focus" style="flex:1">bghit nchki 3la dhaw ta3 zenqa ma ykhdemch<span class="ph">Exemple pré-rempli</span></div>
+    ${voice('mic>f2-field','Parler')}
+  </div>
+  <div class="alert ok" style="align-items:center;margin-bottom:16px">${ic('spark')}<div style="flex:1">Suggestion : <b>Réclamation — éclairage public</b> ? <span class="ar" style="display:inline;margin-left:8px">شكوى: الإنارة العمومية؟</span></div>
+    ${btn('Écouter','audio','sm',0,'vol')}${btn('Non','msg:pick','sm')}${btn('Oui','f2-field','sm primary next')}</div>
+  <div class="label">Ou choisissez dans la bibliothèque · exemples à approuver par la mairie</div>
+  <div class="board">
+    ${[['send','Demande','طلب'],['mega','Réclamation','شكوى'],['stamp','Déclaration sur l\'honneur','تصريح شرفي'],['building','Formulaire de la mairie','استمارة البلدية']]
+      .map(([i,f,a],k)=>tile(i,f,a,`go('${k===1?'f2-field':'msg:only'}')`)).join('')}
+  </div>
+`,{feature:'F2 · Paperwork helper',title:'Say what you need; the tablet finds the template',
+  status:['sim','nonai'],what:'Planned AI: the same classifier as in F1 maps "I want to complain about the street light that does not work" to the right template. The citizen confirms. They can also just pick from the library: requests, complaints, sworn statements, and the town hall\'s own forms.',
+  why:'People do not know the official name of the paper they need. Only templates approved by the town hall exist, so nothing is invented and no unknown form is accepted.',risk:'Reliability',hint:'Click <b>Oui</b> (or the <b>Réclamation</b> tile).'});
+
+add('f2-field','6 · F2 — guided filling (typed or said)',`
+  <div class="row" style="justify-content:space-between;margin-bottom:8px"><div class="overline" style="margin:0"><span class="dot"></span>F2 · Réclamation — éclairage public</div><span class="badge neutral">Question 3 sur 5</span></div>
+  <div class="hd"><h1>Depuis quand l'éclairage ne fonctionne plus ?</h1><div class="sub ar">من وقتاش الضو ما يخدمش؟</div></div>
+  <div class="card" style="display:flex;gap:14px;align-items:center;margin-bottom:16px">
+    <span class="hero-ic" style="width:46px;height:46px;border-radius:12px;margin:0">${ic('cal',24)}</span>
+    <div style="flex:1">Indiquez la date approximative (jour / mois / année).<div class="ar muted">قول التاريخ تقريبا: النهار / الشهر / العام.</div></div>
+    ${btn('Écouter','audio','sm',0,'vol')}${btn('<span class="ar">بالدارجة</span>','audio','sm',0,'vol')}
+  </div>
+  <div class="label">Date</div>
+  <div class="row" style="align-items:stretch;gap:14px;flex-wrap:nowrap">
+    <div class="field focus" style="flex:1">31/02/2026<span class="ph">Exemple pré-rempli, volontairement faux</span></div>
+    ${voice('mic>f2-check','Dire la réponse')}
+  </div>
+  <div class="meta" style="margin-top:10px">${ic('id',16)}<span>Le nom se tape toujours exactement comme sur la carte d'identité (pas par la voix).</span></div>
+  <div class="actions">${btn('Précédent','f2-describe','ghost',0,'arrowL')}<span class="push"></span>${btn('Suivant','f2-check','primary next',0,'arrowR')}</div>
+`,{feature:'F2 · Paperwork helper',title:'One question at a time, in plain words',
+  status:['sim','nonai'],what:'Planned AI (experimental): speech recognition turns a spoken answer into text. Each field of the approved template comes with simple text, an icon and pre-recorded audio in Darja, Arabic or French. The citizen can type the answer or say it (experimental voice input). A spoken answer is written out on screen and read back before printing.',
+  why:'Today people usually ask a relative or a stranger to fill this in. Here they do it themselves, privately. Names are always typed exactly as on the ID card: voice cannot spell them reliably, and a mismatch causes real harm.',risk:'Reliability',hint:'Click <b>Suivant</b>. (The date is wrong on purpose.)'});
+
+add('f2-check','7 · F2 — spoken read-back + checks',`
+  ${hd('F2 · Vérification avant impression','Écoutez et vérifiez vos réponses','اسمع وراجع الأجوبة')}
+  <div class="review">
+    <div class="r"><span class="k">Nom</span><span>MESSAOUDI</span><span></span></div>
+    <div class="r"><span class="k">Adresse</span><span>12, rue Fictive, Commune d'Exemple</span><span></span></div>
+    <div class="r"><span class="k">Lieu du problème</span><span>Rue Fictive</span><span></span></div>
+    <div class="r"><span class="k">Depuis le</span><span id="dcell"><span class="bad">${ic('xc')}31/02/2026 — date impossible</span></span><span id="dfix">${btn('Corriger → 20/11/2026','fixdate','sm next',0,'pen')}</span></div>
+    <div class="r"><span class="k">Objet</span><span>Réclamation — éclairage public</span><span></span></div>
+  </div>
+  <div class="meta" style="margin-top:10px">${ic('vol',16)}<span>Lecture par voix de synthèse hors ligne, en arabe ou en français · casque disponible</span></div>
+  <div class="actions">
+    ${btn('Lire mes réponses à voix haute','tts','',0,'vol')}
+    <span class="push"></span><span class="err" id="printmsg">${ic('lock')}Impression bloquée : 1 champ à corriger.</span>
+    <button class="btn primary" id="printbtn" disabled onclick="go('print>f2-print')">${ic('print')}<span>Je confirme — imprimer</span></button>
+  </div>
+`,{feature:'F2 · Paperwork helper',title:'Hear your own answers before you sign',
+  status:['sim','nonai','risk'],what:'Planned AI: ready-made speech synthesis running offline on the tablet reads the citizen\'s own answers aloud in Arabic or French. Those answers cannot be pre-recorded. A simple software check blocks the impossible date 31/02 until it is fixed.',
+  why:'A blind or low-literacy citizen must be able to check what they will sign. There is no reliable Darja synthetic voice yet, so we say so. Headphones keep the read-back private.',risk:'Reliability · Privacy',hint:'Click <b>Corriger</b>, then <b>Je confirme — imprimer</b>.'});
+
+add('f2-print','8 · F2 — printed, signed by hand',`
+  <div class="row" style="align-items:flex-start;gap:36px;flex-wrap:nowrap;flex:1;min-height:0">
+    <div class="paper">${letter()}</div>
+    <div style="flex:1;display:flex;flex-direction:column;height:100%">
+      <div class="overline"><span class="dot"></span>F2 · Terminé</div>
+      <div class="hd" style="margin-bottom:16px"><h1>Document imprimé</h1><div class="sub ar">الوثيقة طبعت</div></div>
+      <div class="alert ok" style="margin-bottom:12px">${ic('pen')}<div><b>Signez à la main</b>, puis déposez-le au bureau d'ordre. La tablette ne dépose rien et ne décide rien.</div></div>
+      <div class="meta" style="margin-bottom:12px">${ic('print',16)}<span>Version arabe disponible · impression locale · le fichier temporaire est supprimé après impression.</span></div>
+      <div><span class="badge warn">${ic('info')}Impression simulée</span></div>
+      <div class="actions"><span class="push"></span>${btn('Suivant : parler avec l\'agent','f3-board','primary next',0,'arrowR')}</div>
+    </div>
+  </div>
+`,{feature:'F2 → official process',title:'A clean typed document, ready to sign',
+  status:['nonai','human'],what:'The approved template is filled with the confirmed answers and printed at the desk. The citizen signs by hand and submits it through the normal channel. A sworn statement would be signed in front of the authorised officer for légalisation de signature.',
+  why:'Whether the town hall accepts typed documents and approves the template library is a pilot condition we state openly.',risk:'Accountability',hint:'Click <b>Suivant : parler avec l\'agent</b>.'});
+
+add('f3-board','9 · F3 Talk — picture board',`
+  <div class="row" style="justify-content:space-between;margin-bottom:12px">
+    <div><div class="overline" style="margin-bottom:4px"><span class="dot"></span>F3 · Parler avec l'agent · sans IA</div><h1>Touchez une phrase</h1></div>
+    <div class="seg"><span id="dirC" onclick="setDir('C')">Citoyen → Agent</span><span id="dirA" class="on" onclick="setDir('A')">Agent → Citoyen</span></div>
+  </div>
+  <div class="display"><span class="ic" id="bI">${ic('pen')}</span><div><div class="f" id="bF">Signez ici, s'il vous plaît.</div><div class="a ar" id="bA">امضي هنا من فضلك.</div></div></div>
+  <div class="board compact">
+    ${BOARD.map(([i,f,a],k)=>tile(i,f,a,`board(${k})`)).join('')}
+  </div>
+  <div class="actions">${btn('Texte libre','msg:free','ghost',0,'kbd')}<span class="push"></span>${btn('Suivant : une demande que la tablette ne gère pas','sg-unsupported','primary next',0,'arrowR')}</div>
+`,{feature:'F3 · Talk',title:'Big picture sentences, both ways',
+  status:['nonai','human'],what:'The agent taps "Sign here" and the citizen sees it in large text with a pictogram. The citizen taps "Please write it down" back. There are about 30 checked sentences, plus free text. Nothing is predicted or generated.',
+  why:'This is the route for deaf and speech-impaired citizens. It must keep working even if every AI part fails. It does not replace a sign-language interpreter when one is needed.',risk:'Fairness',hint:'Tap any sentence tile (the citizen answers), then click <b>Suivant</b>.'});
+
+add('sg-unsupported','10 · SAFEGUARD — unsupported request → agent',`
+  ${hd('Test de sécurité · demande non prise en charge','Une demande hors du périmètre','طلب خارج الخدمات','danger')}
+  <div class="label">Un autre citoyen a écrit</div>
+  <div class="field ar" style="font-size:24px;margin-bottom:16px">بغيت نبدل سميتي في الحالة المدنية<span class="ph">Exemple pré-rempli</span></div>
+  <div class="alert stop" style="font-size:17px">${ic('xc')}<div><b>Je ne peux pas identifier ce service sur cette tablette.</b><br>Aucune procédure n'est proposée. L'agent d'accueil va vous orienter.
+    <span class="ar">ما قدرتش نعرف هذي الخدمة. الموظف يوجهك.</span></div></div>
+  <div style="margin-top:14px"><span class="badge stop">${ic('shield')}Rejet — aucune invention</span></div>
+  <div class="actions">${btn('Voir la liste des services','f1-pictures','',0,'grid')}<span class="push"></span>${btn('Appeler l\'agent','staffcall','danger next',0,'hand')}</div>
+`,{feature:'Safeguard · F1',title:'Out of scope → say so and hand over to a human',
+  status:['sim','risk','human'],what:'Changing a name in the civil-status register is not a supported service. Confidence falls below the threshold, so the tablet says it cannot help and calls the agent.',
+  why:'A classifier always outputs something. A rejection threshold tuned on test data stops it from confidently sending people to the wrong window.',risk:'Reliability',hint:'Click <b>Appeler l\'agent</b>, then <b>Terminer la séance</b> to reach screen 11.'});
+
+add('end','11 · End of session & data cleared',`
+  <div class="center">
+    <div class="hero-ic">${ic('lock')}</div>
+    <h1>Séance terminée</h1><div class="sub ar">انتهت الجلسة</div>
+    <div class="card" style="margin-top:8px;min-width:520px">
+      <ul class="checks"><li>${ic('checkC')}Réponses et document effacés de l'application</li><li>${ic('checkC')}Enregistrements vocaux effacés</li><li>${ic('checkC')}Aucune donnée envoyée sur Internet</li></ul>
+    </div>
+    <div class="small muted" style="max-width:560px">Conservé : seulement le nombre d'utilisations et de renvois vers l'agent — ni contenu personnel, ni suivi des agents.</div>
+    <div style="margin-top:6px">${btn('Nouvelle séance','welcome','primary next',0,'undo')}</div>
+  </div>
+`,{feature:'Built in · privacy',title:'Session-limited data',
+  status:['nonai'],what:'Answers, documents and voice recordings are cleared at the end of each session, on timeout or after a crash. Only anonymous usage counts are kept to measure the pilot. They do not monitor staff.',
+  why:'The tablet is shared, and people distrust giving data to the administration. Clearing the print queue still has to be tested on the real device, so we do not claim zero retention.',risk:'Privacy',hint:'End of the walkthrough. <b>Nouvelle séance</b> restarts it.'});
+
+add('f1-retry','Extra · F1 — explain again (attempt 2 of 2)',`
+  <div class="row" style="justify-content:space-between;margin-bottom:8px"><div class="overline" style="margin:0"><span class="dot"></span>F1 · Expliquer autrement</div><span class="badge neutral">Essai 2 sur 2</span></div>
+  <div class="hd"><h1>D'accord. Dites-nous en un peu plus</h1><div class="sub ar">مليح. زيد فسّرلنا شوية</div></div>
+  <div class="label">Vous avez dit</div>
+  <div class="field ghosted ar" style="margin-bottom:12px">طلبو مني ورقة تثبت وين نسكن</div>
+  <div class="label">Ajoutez un détail</div>
+  <div class="row" style="align-items:stretch;gap:14px;flex-wrap:nowrap;margin-bottom:12px">
+    <div class="field focus ar" style="flex:1;font-size:22px">ورقة الإقامة تاع البلدية، طلبوها مني في الخدمة<span class="ph">Exemple pré-rempli</span></div>
+    ${voice('mic>f1-clarify')}
+  </div>
+  <div class="alert info">${ic('info')}<div>Si la tablette ne comprend toujours pas, elle vous propose les images ou l'agent. Pas de troisième essai.</div></div>
+  <div class="actions">${btn('Choisir avec des images','f1-pictures','',0,'image')}${btn('Appeler l\'agent','staffcall','ghost',0,'hand')}<span class="push"></span>${btn('Réessayer','f1-clarify','primary next',0,'arrowR')}</div>
+`,{feature:'F1 · Find',title:'A short back-and-forth, then a human',
+  status:['sim','human'],what:'If the suggestion is wrong, the citizen says "No, that\'s not it" and explains again by typing or speaking. The tablet runs the classifier again on the old and new words together. Clarifying questions, like certificat vs fiche, are written in advance and approved by the town hall, never generated.',
+  why:'This is not a chatbot: the classifier picks from a fixed list, so endless questioning would not make it smarter and would tire elderly or low-literacy users. After 2 attempts it offers the picture menu or the agent.',risk:'Reliability · Autonomy',hint:'Click <b>Réessayer</b> (or try the microphone).'});
+
+add('f1-pictures','Extra · F1 picture menu (no AI)',`
+  ${hd('F1 · Choisir avec des images · sans IA','Touchez ce que vous cherchez','اختار بالتصاور')}
+  <div class="board" style="grid-template-columns:repeat(3,1fr)">
+    ${[['home','Certificat de résidence','شهادة الإقامة','f1-slip'],['clip','Fiche de résidence','بطاقة الإقامة','msg:only'],['smile','Acte de naissance','شهادة الميلاد','msg:only'],['heart','Acte de mariage','عقد الزواج','msg:only'],['book','Livret de famille','الدفتر العائلي','msg:only'],['id','Carte d\'identité','بطاقة التعريف','msg:only']]
+      .map(([i,f,a,g],k)=>tile(i,f,a,`go('${g}')`,k===0?' nexttile':'')).join('')}
+  </div>
+  <div class="meta" style="margin-top:14px">${ic('vol',16)}<span>Liste d'exemple, à valider par la mairie. Chaque image a aussi un audio enregistré.</span></div>
+`,{feature:'F1 · picture menu',title:'For citizens who cannot type or speak',
+  status:['nonai'],what:'A picture menu of services with recorded audio. No AI is involved. Choosing a picture leads to the same slip with the documents to bring and the window.',
+  why:'Low-literacy citizens are never forced to type or speak. In this mock-up only the residence documents are scripted.',risk:'Fairness',hint:'Click <b>Certificat de résidence</b>.'});
+
+add('staffcall','Extra · the reception agent',`
+  <div class="center">
+    <div class="hero-ic agent">${ic('hand')}</div>
+    <h1>L'agent d'accueil arrive</h1><div class="sub ar">موظف الاستقبال جاي يعاونك</div>
+    <div class="alert info" style="max-width:600px;text-align:left;margin-top:6px">${ic('shield')}<div>Vous gardez votre tour. Vos informations restent sur cet écran et ne sont pas lues à voix haute.</div></div>
+    <div class="row" style="margin-top:8px">${btn('Retour','welcome','ghost',0,'arrowL')}${btn('Terminer la séance','end','primary next',0,'logout')}</div>
+  </div>
+`,{feature:'Built in · the agent',title:'One trained agent, one tap away',
+  status:['human'],what:'One trained agent at the accessible desk helps, corrects mistakes and makes every official decision. Other staff are not asked to change how they work.',
+  why:'Human oversight and a guaranteed fallback. The tablet adds an option to the normal service; it never replaces staff or interpreters.',risk:'Autonomy',hint:'Click <b>Terminer la séance</b>.'});
+
+/* ---------- render ---------- */
+const order=S.map(s=>s.id);
+const MAIN=11;
+let cur=0;
+const statusChip={sim:['st-sim','Simulated AI output'],nonai:['st-nonai','No AI'],human:['st-human','Human in the loop'],risk:['st-risk','Safeguard']};
+function chrome(inner){
+  return `<div class="statusbar"><span>10:24</span><span class="r">${ic('wifiOff')}<span>Hors ligne</span>${ic('batt')}<span>86 %</span></span></div>
+    <div class="appbar"><div class="logo">${ic('compass')}</div><div class="brand"><b>Moussaïd El-Mouwaten</b><small>Mairie d'Exemple · Accueil accessible</small></div>
+    <div class="spacer"></div>
+    <button class="iconbtn" onclick="go('msg:lang')" aria-label="Langue">${ic('globe')}FR · <span class="ar">ع</span></button>
+    <button class="iconbtn" onclick="go('audio')" aria-label="Audio">${ic('vol')}</button>
+    <button class="iconbtn" onclick="bigText()" aria-label="Agrandir le texte">A+</button>
+    <span class="sep"></span>
+    <button class="iconbtn" onclick="go('f3-board')">${ic('grid')}Tableau</button>
+    <button class="btn staff" onclick="go('staffcall')">${ic('hand')}<span>Agent · <span class="ar">الموظف</span></span></button>
+    <button class="iconbtn" onclick="go('end')" aria-label="Terminer">${ic('logout')}Terminer</button></div>
+    <div class="content">${inner}</div>
+    <div class="notice"><span>${ic('info')}Cette tablette peut se tromper — les décisions officielles sont prises par le personnel.</span><span>${ic('cloudOff')}Hors ligne · aucune donnée envoyée</span></div>`;
+}
+function render(){
+  const s=S[cur];
+  document.getElementById('screen').innerHTML=chrome(s.tab);
+  const p=s.panel;
+  const main=cur<MAIN;
+  document.getElementById('panel').innerHTML=`
+    <div class="ph">
+      <div class="step"><span>${main?`Step ${cur+1} of ${MAIN}`:'Extra screen'}</span><span>${p.feature}</span></div>
+      <div class="prog"><i style="width:${main?((cur+1)/MAIN*100):100}%"></i></div>
+      <h3>${p.title}</h3>
+    </div>
+    <div class="pb">
+      ${p.hint?`<div class="hint">${ic('arrowR')}<div>${p.hint}</div></div>`:''}
+      <div class="chips">${p.status.map(k=>`<span class="st ${statusChip[k][0]}">${statusChip[k][1]}</span>`).join('')}</div>
+      <div class="k">What happens</div><div>${p.what}</div>
+      <div class="k">Why it is designed this way</div><div>${p.why}</div>
+      <div class="k">Linked risk (ethics slide)</div><div>${p.risk}</div>
+    </div>
+    <div class="nav">
+      <select onchange="go(this.value)" aria-label="Jump to screen">${S.map((x,i)=>`<option value="${x.id}" ${i===cur?'selected':''}>${x.label}</option>`).join('')}</select>
+      <button class="btn sm" onclick="step(-1)">${ic('arrowL')}<span>Back</span></button><button class="btn sm primary" onclick="step(1)"><span>Next</span>${ic('arrowR')}</button>
+    </div>`;
+  history.replaceState(null,'','#'+s.id);
+}
+const MSG={
+  audio:['vol','Lecture de l\'audio enregistré (simulée dans la maquette)'],
+  tts:['vol','Voix de synthèse : lecture de vos réponses (simulée)'],
+  print:['print','Envoyé à l\'imprimante du bureau (simulé)'],
+  lang:['globe','Dans cette maquette, seuls les écrans en français sont montrés'],
+  pick:['info','D\'accord : choisissez le bon document dans la bibliothèque ci-dessous'],
+  only:['info','Dans cette maquette, seul l\'exemple mis en évidence est scripté'],
+  free:['kbd','Le clavier s\'ouvrirait ici (texte libre, sans IA)']};
+let toastT;
+function toast([i,m]){const t=document.getElementById('toast');t.innerHTML=ic(i)+'<span>'+m+'</span>';t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400);}
+function go(id){
+  if(id==='audio'||id==='tts'||id==='print'||id==='free')return toast(MSG[id]);
+  if(id.startsWith('msg:'))return toast(MSG[id.slice(4)]);
+  if(id.startsWith('lang>')){toast(MSG.lang);return setTimeout(()=>go(id.slice(5)),900);}
+  if(id.startsWith('print>')){toast(MSG.print);return setTimeout(()=>go(id.slice(6)),900);}
+  if(id.startsWith('mic>')){const l=document.getElementById('listen');l.classList.add('show');return setTimeout(()=>{l.classList.remove('show');go(id.slice(4));},1500);}
+  if(id==='fixdate')return fixDate();
+  const i=order.indexOf(id);if(i>=0){cur=i;render();}}
+function fixDate(){
+  document.getElementById('dcell').innerHTML=`<span class="okline">20/11/2026 ${ic('checkC')}corrigé</span>`;
+  document.getElementById('dfix').innerHTML='';
+  const b=document.getElementById('printbtn');b.disabled=false;b.classList.add('next');
+  const m=document.getElementById('printmsg');m.className='okline';m.innerHTML=ic('checkC')+'Tout est correct — vous pouvez imprimer.';}
+function board(k){const [i,f,a]=BOARD[k];document.getElementById('bI').innerHTML=ic(i);document.getElementById('bF').textContent=f;document.getElementById('bA').textContent=a;
+  document.querySelectorAll('.board .tile').forEach((t,j)=>t.classList.toggle('picked',j===k));setDir(k===6?'A':'C');}
+function setDir(d){document.getElementById('dirC').classList.toggle('on',d==='C');document.getElementById('dirA').classList.toggle('on',d==='A');}
+function bigText(){const c=document.querySelector('.content');c.style.zoom=c.style.zoom==='1.1'?'1':'1.1';}
+function step(d){cur=Math.max(0,Math.min(S.length-1,cur+d));render();}
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);});
+document.getElementById('orb').innerHTML=ic('mic');
+if(new URLSearchParams(location.search).has('tablet'))document.documentElement.classList.add('tabletonly');
+const h=location.hash.slice(1);if(order.includes(h))cur=order.indexOf(h);
+render();
+/* fit the whole demo to any screen (laptop, projector, small window) */
+function fit(){
+  const st=document.querySelector('.stage');
+  if(document.documentElement.classList.contains('tabletonly')){st.style.zoom=1;return;}
+  const W=innerWidth, H=innerHeight-(document.querySelector('.disclaimer').offsetHeight||38);
+  const side=Math.min(W/1530, H/724), stack=Math.min(W/1110, H/1330);
+  const stacked=stack>side*1.15;
+  st.classList.toggle('stacked',stacked);
+  st.style.zoom=Math.min(1,stacked?stack:side);
+}
+addEventListener('resize',fit); fit();
+</script>
+</body>
+</html>
