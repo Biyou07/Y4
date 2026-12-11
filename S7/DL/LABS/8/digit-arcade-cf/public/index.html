@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ENSIA Digit Arcade</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Arcade Cabinet Top Marquee -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-badge">09</div>
+        <div>
+          <h1>ENSIA ARCADE</h1>
+          <p class="subtitle">Insert skill &bull; Beat high scores</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="leaderboardBtn" class="icon-btn icon-btn-gold" type="button" title="View Leaderboards">
+          &#x1F3C6; <span class="hide-xs">Ranks</span>
+        </button>
+        <button id="soundToggleBtn" class="icon-btn" type="button" aria-label="Toggle sound">
+          &#x1F50A;
+        </button>
+        <button id="settingsBtn" class="icon-btn" type="button" aria-expanded="false" aria-controls="settingsPopover" aria-label="Settings">
+          &#x2699;&#xFE0F;
+        </button>
+      </div>
+
+      <!-- Compact Settings Popover -->
+      <div id="settingsPopover" class="settings-popover hidden">
+        <label class="pop-field">
+          <span>Your Gamertag</span>
+          <input id="nicknameInput" type="text" maxlength="16" placeholder="Nickname" />
+        </label>
+        <label class="pop-field">
+          <span>Auto-Submit Speed</span>
+          <select id="autoSubmitSelect">
+            <option value="350">Fast (350ms)</option>
+            <option value="500" selected>Normal (500ms)</option>
+            <option value="700">Relaxed (700ms)</option>
+            <option value="0">Manual Only</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <!-- Cartridge Game Switcher -->
+    <nav class="game-nav" aria-label="Choose a game">
+      <button class="game-tab active" data-game="drop" type="button">
+        <span class="tab-icon">&#x1F680;</span>
+        <span class="tab-text">
+          <strong>Star Shooter</strong>
+          <small>Waves &amp; bosses</small>
+        </span>
+      </button>
+      <button class="game-tab" data-game="mystery" type="button">
+        <span class="tab-icon">&#x1F3AD;</span>
+        <span class="tab-text">
+          <strong>Mystery ENSIA</strong>
+          <small>51 profs rush</small>
+        </span>
+      </button>
+      <button class="game-tab" data-game="bomb" type="button">
+        <span class="tab-icon">&#x1F4A3;</span>
+        <span class="tab-text">
+          <strong>C4 Defusal</strong>
+          <small>Tactical timer</small>
+        </span>
+      </button>
+    </nav>
+
+    <!-- Main Play Layout -->
+    <main class="arcade-grid">
+      <!-- Game Stage -->
+      <section class="panel stage-panel">
+        <!-- GAME 1: STAR SHOOTER (DIGIT DROP) -->
+        <div id="view-drop" class="game-view active">
+          <div class="stage-bar">
+            <div class="hud-pills">
+              <span class="pill">PTS <strong id="dropScore">0</strong></span>
+              <span class="pill">W<strong id="dropWave">1</strong></span>
+              <span class="pill" id="dropComboPill"><strong id="dropCombo">x1</strong></span>
+              <span class="pill pill-hearts"><strong id="dropLives">&hearts;&hearts;&hearts;</strong></span>
+            </div>
+            <div class="stage-controls">
+              <span class="rival-chip" id="dropRivalChip">&#x1F451; —</span>
+              <button id="dropStartBtn" class="btn btn-primary btn-sm" type="button">Start</button>
+            </div>
+          </div>
+
+          <div class="drop-arena-wrap crt-bezel">
+            <canvas id="dropCanvas" width="720" height="492"></canvas>
+            <div class="crt-scanlines" aria-hidden="true"></div>
+            <div id="dropOverlay" class="stage-overlay">
+              <div class="overlay-card">
+                <h2 id="dropOverlayTitle">GALACTIC DEFENSE</h2>
+                <p id="dropOverlayDesc">Draw the locked digit to fire plasma bolts. Chain 10 hits for 2x Overdrive, hunt Gold UFOs &amp; Armored Bosses!</p>
+                <div class="overlay-actions">
+                  <button id="dropOverlayBtn" class="btn btn-primary" type="button">Launch Wave</button>
+                  <button class="btn btn-secondary btn-sm open-lb-btn" data-lb="digit_drop" type="button">&#x1F3C6; Top 10</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GAME 2: MYSTERY ENSIA REVEAL -->
+        <div id="view-mystery" class="game-view">
+          <div class="stage-bar">
+            <div class="hud-pills">
+              <span class="pill">PTS <strong id="mysteryScore">0</strong></span>
+              <span class="pill">PROFS <strong id="mysteryUnlocked">0</strong></span>
+              <span class="pill" id="mysteryTimerPill"><strong id="mysteryTimer">42s</strong></span>
+              <span class="pill pill-hearts"><strong id="mysteryLives">&hearts;&hearts;&hearts;</strong></span>
+            </div>
+            <div class="stage-controls">
+              <span class="rival-chip" id="mysteryRivalChip">&#x1F451; —</span>
+              <button id="mysteryRestartBtn" class="btn btn-secondary btn-sm" type="button">New Run</button>
+            </div>
+          </div>
+
+          <div class="mystery-layout">
+            <div class="portrait-stage">
+              <img id="facultyImg" src="" alt="Mystery ENSIA Professor" />
+              <div id="mysteryGrid" class="mystery-tile-grid"></div>
+              <div id="mysteryBanner" class="reveal-banner hidden"></div>
+              <div id="mysteryGameOver" class="stage-overlay hidden">
+                <div class="overlay-card">
+                  <h2 id="mysteryOverTitle">DOSSIER CLOSED</h2>
+                  <p id="mysteryOverDesc">Score: 0</p>
+                  <div class="overlay-actions">
+                    <button id="mysteryPlayAgainBtn" class="btn btn-primary btn-sm" type="button">Play Again</button>
+                    <button class="btn btn-secondary btn-sm open-lb-btn" data-lb="mystery_ensia" type="button">&#x1F3C6; Ranks</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mystery-sidebar">
+              <div class="guess-header">
+                <span>WHO IS THIS?</span>
+                <span class="bonus-tag" id="mysteryBonusBadge">+250</span>
+              </div>
+              <p class="guess-hint" id="guessHint">Fewer tiles = bigger bonus! (-15 if wrong)</p>
+              <div id="facultyGuessOptions" class="guess-options"></div>
+              <div class="tile-count-sub" id="mysteryProgress">Tiles: 0/20</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GAME 3: TACTICAL C4 DEFUSAL -->
+        <div id="view-bomb" class="game-view">
+          <div class="stage-bar">
+            <div class="hud-pills">
+              <span class="pill">PTS <strong id="bombScore">0</strong></span>
+              <span class="pill">LVL <strong id="bombLevel">1</strong></span>
+              <span class="pill"><strong id="bombMult">x1</strong></span>
+            </div>
+            <div class="stage-controls">
+              <span class="rival-chip" id="bombRivalChip">&#x1F451; —</span>
+              <button id="bombStartBtn" class="btn btn-primary btn-sm" type="button">Arm C4</button>
+            </div>
+          </div>
+
+          <div class="bomb-chassis" id="bombChassis">
+            <!-- Machined corner rivets -->
+            <span class="screw s-tl" aria-hidden="true"></span>
+            <span class="screw s-tr" aria-hidden="true"></span>
+            <span class="screw s-bl" aria-hidden="true"></span>
+            <span class="screw s-br" aria-hidden="true"></span>
+
+            <!-- Hazard tape header -->
+            <div class="hazard-strip">
+              <span class="serial-tag">UNIT // ENSIA-C4</span>
+              <span class="bomb-led" id="bombLed">STANDBY</span>
+            </div>
+
+            <!-- Hardware Timer + Progress -->
+            <div class="c4-display-row">
+              <div class="led-housing">
+                <span class="led-ghost" aria-hidden="true">88.8</span>
+                <span class="bomb-timer" id="bombTimerText">18.0</span>
+              </div>
+              <div class="c4-status-lights">
+                <span class="status-bulb" id="bombBulb"></span>
+                <span class="bulb-label">ARMED</span>
+              </div>
+            </div>
+
+            <div class="timer-track">
+              <div class="timer-fill" id="bombTimerBar"></div>
+            </div>
+
+            <!-- Keypad Code Sockets -->
+            <div class="keypad-plate">
+              <div id="bombCodeSlots" class="bomb-slots"></div>
+            </div>
+
+            <!-- Interactive SVG Braided Wires (Snip as digits clear!) -->
+            <div class="wire-bay" aria-hidden="true">
+              <svg id="wireSvg" viewBox="0 0 360 54" preserveAspectRatio="none"></svg>
+            </div>
+
+            <div id="bombMessage" class="bomb-msg">Press "Arm C4" to begin defusal sequence</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tactile Drawing Pad -->
+      <section class="panel pad-panel">
+        <div class="pad-header-row">
+          <div class="target-chip">
+            <span class="target-label">DRAW</span>
+            <span class="target-digit" id="targetDigitDisplay">&mdash;</span>
+          </div>
+          <div class="pad-buttons">
+            <button id="clearPadBtn" class="btn btn-secondary btn-sm" type="button">Clear</button>
+            <button id="submitPadBtn" class="btn btn-primary btn-sm" type="button">Fire</button>
+          </div>
+        </div>
+
+        <div class="pad-center">
+          <div class="pad-wrapper">
+            <canvas id="drawCanvas" width="280" height="280"></canvas>
+            <div class="canvas-guide" aria-hidden="true"></div>
+            <div id="padIdleOverlay" class="pad-idle-overlay">Tap Start / Arm above to begin!</div>
+          </div>
+          <div class="auto-progress-track">
+            <div id="autoProgressFill" class="auto-progress-fill"></div>
+          </div>
+          <div id="padFeedback" class="pad-feedback-inline">Start a round to play!</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- First-visit Username Prompt -->
+  <div id="welcomeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="welcomeTitle">&#x1F3AE; WELCOME, PLAYER</h2>
+      </div>
+      <p style="margin:0 0 10px;color:#94a3b8;">Pick a name for the leaderboards. This device will remember you.</p>
+      <div class="nick-bar">
+        <input id="welcomeNickInput" type="text" maxlength="16" placeholder="Your Gamertag" autocomplete="nickname" aria-label="Your gamertag" />
+        <button id="welcomeNickBtn" class="btn btn-primary btn-sm" type="button">Play</button>
+      </div>
+      <p id="welcomeNickError" class="hidden" style="margin:8px 0 0;color:#fca5a5;">Use letters, numbers, spaces, _ or -.</p>
+    </div>
+  </div>
+
+  <div id="gameChooserModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gameChooserTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="gameChooserTitle">&#x1F579;&#xFE0F; CHOOSE YOUR GAME</h2>
+      </div>
+      <div id="gameChooserList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- Leaderboard Modal -->
+  <div id="lbModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="lbTitle">&#x1F3C6; ENSIA ARCADE RANKS</h2>
+        <button id="lbCloseBtn" class="icon-btn" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="nick-bar">
+        <input id="lbNicknameInput" type="text" maxlength="16" placeholder="Your Gamertag" />
+        <button id="lbSaveNickBtn" class="btn btn-primary btn-sm" type="button">Save Name</button>
+      </div>
+
+      <div class="lb-tabs">
+        <button class="lb-tab active" data-lb="digit_drop" type="button">&#x1F680; Shooter</button>
+        <button class="lb-tab" data-lb="mystery_ensia" type="button">&#x1F3AD; Mystery</button>
+        <button class="lb-tab" data-lb="bomb_defusal" type="button">&#x1F4A3; C4</button>
+      </div>
+
+      <div id="lbMyRank" class="lb-my-rank">Your best: —</div>
+
+      <div class="lb-table-wrap">
+        <table class="lb-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Player</th>
+              <th>Best</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody id="lbTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

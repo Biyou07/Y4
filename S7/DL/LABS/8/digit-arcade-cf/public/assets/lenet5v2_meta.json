@@ -1,0 +1,91 @@
+[
+  {
+    "name": "conv2d_2/kernel",
+    "shape": [
+      5,
+      5,
+      1,
+      6
+    ],
+    "offset": 0,
+    "length": 150
+  },
+  {
+    "name": "conv2d_2/bias",
+    "shape": [
+      6
+    ],
+    "offset": 150,
+    "length": 6
+  },
+  {
+    "name": "conv2d_3/kernel",
+    "shape": [
+      5,
+      5,
+      6,
+      16
+    ],
+    "offset": 156,
+    "length": 2400
+  },
+  {
+    "name": "conv2d_3/bias",
+    "shape": [
+      16
+    ],
+    "offset": 2556,
+    "length": 16
+  },
+  {
+    "name": "dense_3/kernel",
+    "shape": [
+      256,
+      120
+    ],
+    "offset": 2572,
+    "length": 30720
+  },
+  {
+    "name": "dense_3/bias",
+    "shape": [
+      120
+    ],
+    "offset": 33292,
+    "length": 120
+  },
+  {
+    "name": "dense_4/kernel",
+    "shape": [
+      120,
+      84
+    ],
+    "offset": 33412,
+    "length": 10080
+  },
+  {
+    "name": "dense_4/bias",
+    "shape": [
+      84
+    ],
+    "offset": 43492,
+    "length": 84
+  },
+  {
+    "name": "dense_5/kernel",
+    "shape": [
+      84,
+      10
+    ],
+    "offset": 43576,
+    "length": 840
+  },
+  {
+    "name": "dense_5/bias",
+    "shape": [
+      10
+    ],
+    "offset": 44416,
+    "length": 10
+  }
+]

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Vault — ENSIA Lab 8 Analytics</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #131c31;
+      --panel-alt: #1c2842;
+      --border: #2a3a5c;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .hidden { display: none !important; }
+    h1, h2, h3 { margin: 0; }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+    code { background: rgba(148,163,184,0.16); padding: 2px 6px; border-radius: 5px; font-size: 0.85em; }
+
+    /* Lock screen */
+    .login-box { max-width: 420px; margin: 60px auto; text-align: center; }
+    .login-box p { color: var(--muted); font-size: 0.88rem; margin: 8px 0 16px; }
+    .login-row { display: flex; gap: 8px; }
+    input, select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.86rem;
+    }
+    .login-row input { flex: 1; }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #062136; }
+    .btn-secondary { background: var(--panel-alt); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+    .err-msg { color: #fca5a5; font-size: 0.84rem; margin-top: 10px; }
+
+    /* Header & Cards */
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .row-between { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
+    .kpi {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .kpi-label { font-size: 0.76rem; color: var(--muted); }
+    .kpi-val { font-size: 1.5rem; font-weight: 900; color: var(--accent); margin-top: 2px; }
+    .kpi-sub { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+
+    .prog-track {
+      height: 7px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #26344f;
+      margin-top: 6px;
+    }
+    .prog-fill { height: 100%; background: var(--success); width: 0%; transition: width 0.25s ease; }
+
+    /* Balance bars */
+    .balance-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; margin-top: 12px; }
+    @media (max-width: 760px) { .balance-grid { grid-template-columns: repeat(5, 1fr); } }
+    .bal-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .bal-card.warn-low { border-color: rgba(245, 158, 11, 0.55); }
+    .bal-bar-wrap { width: 18px; height: 52px; background: #0f172a; border-radius: 6px; display: flex; align-items: flex-end; overflow: hidden; border: 1px solid #26344f; }
+    .bal-bar-fill { width: 100%; background: var(--accent); min-height: 2px; }
+    .bal-digit { font-weight: 800; font-size: 0.9rem; }
+    .bal-cnt { font-size: 0.76rem; color: var(--muted); }
+
+    /* Two-col bias cards */
+    .bias-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 14px; }
+    .bias-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .bias-card h3 { font-size: 0.9rem; margin-bottom: 8px; color: var(--accent); }
+    .stat-list { display: flex; flex-direction: column; gap: 5px; font-size: 0.82rem; }
+    .stat-row { display: flex; justify-content: space-between; gap: 8px; }
+    .stat-row span:first-child { color: var(--muted); }
+    .warn-box {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+    }
+    .ok-box {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #bbf7d0;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.74rem; text-transform: uppercase; }
+    .th-sort { all: unset; cursor: pointer; }
+    .th-sort:hover, .th-sort:focus-visible { color: var(--text); text-decoration: underline; }
+    th[aria-sort] .th-sort { color: var(--text); }
+    .badge-ok { color: #86efac; font-weight: 700; }
+    .badge-need { color: #fde68a; font-weight: 700; }
+
+    /* Filters & Gallery */
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+      gap: 10px;
+      max-height: 480px;
+      overflow-y: auto;
+    }
+    .sample-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .sample-card.split-test { border-color: rgba(245, 158, 11, 0.55); }
+    .sample-card img {
+      width: 68px;
+      height: 68px;
+      background: #000;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      image-rendering: pixelated;
+    }
+    .sample-controls { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 4px; }
+    .sample-controls select { padding: 2px 4px; font-size: 0.76rem; font-weight: 700; }
+    .sample-del { background: transparent; border: none; color: #f87171; font-size: 1.05rem; cursor: pointer; }
+    .sample-sub { font-size: 0.68rem; color: var(--muted); text-align: center; word-break: break-all; }
+    .sample-conf { font-size: 0.72rem; font-weight: 700; text-align: center; }
+    .sample-conf.low { color: #f87171; }
+    .sample-conf.mid { color: #fbbf24; }
+    .sample-conf.high { color: #4ade80; }
+    .sample-card.rejected { border-style: dashed; opacity: 0.92; }
+    .split-pill {
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .split-pill.test { color: #fde68a; border-color: rgba(245, 158, 11, 0.55); }
+    .collage-preview {
+      max-width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-top: 10px;
+      image-rendering: pixelated;
+    }
+  </style>
+</head>
+<body>
+  <!-- Lock Screen -->
+  <section id="loginCard" class="panel login-box">
+    <h2>Private Dataset Vault</h2>
+    <p>Enter the Admin Key shown in your <code>server.py</code> terminal (stored in <code>arcade_vault/.admin_key</code>).</p>
+    <form id="loginForm" class="login-row">
+      <input id="adminKeyInput" type="password" placeholder="Admin Key" autocomplete="current-password" required />
+      <button class="btn btn-primary" type="submit">Unlock</button>
+    </form>
+    <div id="loginError" class="err-msg hidden"></div>
+  </section>
+
+  <!-- Unlocked Admin Dashboard -->
+  <div id="dashboard" class="wrap hidden">
+    <header class="panel topbar">
+      <div>
+        <h1>ENSIA Lab 8 — Dataset Analytics &amp; Vault</h1>
+        <div class="muted">Persistent directory: <code id="vaultDirPath">-</code></div>
+      </div>
+      <div class="top-actions">
+        <button id="refreshBtn" class="btn btn-secondary" type="button">Refresh</button>
+        <button id="logoutBtn" class="btn btn-danger" type="button">Lock</button>
+      </div>
+    </header>
+
+    <!-- Lab 8 Readiness KPIs -->
+    <section class="panel">
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Total Collected</div>
+          <div class="kpi-val" id="kpiTotal">0</div>
+          <div class="kpi-sub" id="kpiSpan">-</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Set 1 Target (200+ / ≥20 per class)</div>
+          <div class="kpi-val" id="kpiTrain">0</div>
+          <div class="prog-track"><div id="progSet1" class="prog-fill"></div></div>
+          <div class="kpi-sub" id="kpiTrainSub">0/10 classes ≥ 20</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Set 2 Target (50–100 independent test)</div>
+          <div class="kpi-val" id="kpiTest">0</div>
+          <div class="prog-track"><div id="progSet2" class="prog-fill"></div></div>
+          <div class="kpi-sub" id="kpiTestSub">0/10 classes ≥ 5</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Class Imbalance Metrics</div>
+          <div class="kpi-val" id="kpiRatio">-</div>
+          <div class="kpi-sub" id="kpiSpread">min: 0 · max: 0 · σ: 0</div>
+        </div>
+      </div>
+
+      <h3 style="margin-top:16px;font-size:0.95rem;">Class Balance (0–9)</h3>
+      <div id="balanceGrid" class="balance-grid"></div>
+      <div id="readinessBanner" class="warn-box"></div>
+    </section>
+
+    <!-- Per-Class Detailed Lab 8 Table -->
+    <section class="panel">
+      <div class="row-between">
+        <div>
+          <h2>Per-Class Breakdown &amp; Ink Metrics (Section 3.2)</h2>
+          <div class="muted">Counts by split &amp; game plus average MNIST pixel brightness (0–255) and ink coverage (%).</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Digit</th>
+              <th>Total</th>
+              <th>Set 1 (Train)</th>
+              <th>Set 2 (Test)</th>
+              <th>Share %</th>
+              <th>Digit Drop</th>
+              <th>Mystery ENSIA</th>
+              <th>Bomb Defusal</th>
+              <th>Avg Ink (0–255)</th>
+              <th>Active Pixels %</th>
+              <th>Set 1 Status</th>
+            </tr>
+          </thead>
+          <tbody id="classTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Bias & Methodology Factors -->
+    <section class="panel">
+      <h2>Bias, Acquisition &amp; Difficulty Factors (Section 3.1 – 3.2)</h2>
+      <div class="bias-grid">
+        <div class="bias-card">
+          <h3>Device &amp; Input Method Bias</h3>
+          <div id="biasDevices" class="stat-list"></div>
+        </div>
+        <div class="bias-card">
+          <h3>Writer Diversity &amp; Concentration</h3>
+          <div id="biasWriters" class="stat-list"></div>
+        </div>
+        <div class="bias-card">
+          <h3>Capture Pressure &amp; Stroke Widths</h3>
+          <div id="biasCapture" class="stat-list"></div>
+        </div>
+        <div class="bias-card">
+          <h3>Collection Timeline &amp; Ink Density</h3>
+          <div id="biasTimeline" class="stat-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Export Dataset & Report Artifacts -->
+    <section class="panel">
+      <div class="row-between">
+        <div>
+          <h2>Export Dataset &amp; Lab 8 Report Assets</h2>
+          <div class="muted">Download ready-to-train <code>0/..9/</code> ZIPs, a 10-row sample collage PNG, or Markdown tables for your report.</div>
+        </div>
+        <div class="top-actions">
+          <select id="exportSplitSelect">
+            <option value="all">All Splits</option>
+            <option value="train_set1">Set 1 Only (Train/Eval)</option>
+            <option value="test_set2">Set 2 Only (Independent Test)</option>
+          </select>
+          <select id="exportFmtSelect">
+            <option value="both">28×28 MNIST + 280×280 Raw</option>
+            <option value="mnist28">28×28 MNIST Only</option>
+            <option value="raw280">280×280 Raw Only</option>
+          </select>
+          <button id="downloadZipBtn" class="btn btn-primary" type="button">Download .ZIP</button>
+          <button id="downloadReportBtn" class="btn btn-secondary" type="button">Report Stats (.md)</button>
+          <button id="toggleGridBtn" class="btn btn-secondary" type="button">Generate Sample Collage</button>
+        </div>
+      </div>
+      <div id="collageWrap" class="hidden">
+        <div class="top-actions" style="margin-top:10px;">
+          <a id="downloadCollageLink" class="btn btn-secondary btn-sm" download="lab8_sample_grid.png">Save Collage PNG</a>
+        </div>
+        <img id="collageImg" class="collage-preview" alt="Lab 8 Sample Grid 0-9" />
+      </div>
+    </section>
+
+    <!-- Score Leaderboard (competition only; digit contribution lives in Contributors below) -->
+    <section class="panel">
+      <div>
+        <h2>Score Leaderboard</h2>
+        <div class="muted">Best run per game for every player who has scored. Total = sum of the three bests.</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th data-sort="nickname"><button type="button" class="th-sort">Player</button></th>
+              <th data-sort="digit_drop"><button type="button" class="th-sort">Shooter Best</button></th>
+              <th data-sort="mystery_ensia"><button type="button" class="th-sort">Mystery Best</button></th>
+              <th data-sort="bomb_defusal"><button type="button" class="th-sort">C4 Best</button></th>
+              <th data-sort="total_score"><button type="button" class="th-sort">Total Score</button></th>
+            </tr>
+          </thead>
+          <tbody id="adminLbBody" data-table="lb"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Contributors (Assign Holdout Test Set) -->
+    <section class="panel">
+      <div class="row-between">
+        <div>
+          <h2>Contributors (Digits &amp; Holdout Test Set Manager)</h2>
+          <div class="muted">Assign specific writers to <strong>Set 2 (Test)</strong> so your second evaluation tests genuinely unseen writers.</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="nickname"><button type="button" class="th-sort">Player</button></th>
+              <th data-sort="device"><button type="button" class="th-sort">Device</button></th>
+              <th data-sort="count"><button type="button" class="th-sort">Digits</button></th>
+              <th data-sort="share_pct"><button type="button" class="th-sort">Share</button></th>
+              <th data-sort="test_count"><button type="button" class="th-sort">Set 2 Count</button></th>
+              <th data-sort="last_seen"><button type="button" class="th-sort">Last Active</button></th>
+              <th>Assign Split</th>
+            </tr>
+          </thead>
+          <tbody id="playersTableBody" data-table="contrib"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Visual QC Gallery -->
+    <section class="panel">
+      <div class="row-between">
+        <div>
+          <h2>Sample Review &amp; Quality Control</h2>
+          <div class="muted">Relabeling takes effect immediately. Samples are never deleted.</div>
+        </div>
+        <div class="muted" id="galleryCount">0 shown</div>
+      </div>
+
+      <div class="filters">
+        <select id="filterLabel">
+          <option value="all">All Digits (0–9)</option>
+          <option value="0">Digit 0</option><option value="1">Digit 1</option>
+          <option value="2">Digit 2</option><option value="3">Digit 3</option>
+          <option value="4">Digit 4</option><option value="5">Digit 5</option>
+          <option value="6">Digit 6</option><option value="7">Digit 7</option>
+          <option value="8">Digit 8</option><option value="9">Digit 9</option>
+        </select>
+        <select id="filterGame">
+          <option value="all">All Games</option>
+          <option value="digit_drop">Digit Drop</option>
+          <option value="mystery_ensia">Mystery ENSIA</option>
+          <option value="bomb_defusal">Bomb Defusal</option>
+        </select>
+        <select id="filterSplit">
+          <option value="all">All Splits</option>
+          <option value="train_set1">Set 1 (Train/Eval)</option>
+          <option value="test_set2">Set 2 (Test)</option>
+        </select>
+        <select id="filterPlayer">
+          <option value="all">All Players</option>
+        </select>
+        <select id="previewKind">
+          <option value="mnist28">View: 28×28 MNIST</option>
+          <option value="raw280">View: 280×280 Raw</option>
+        </select>
+      </div>
+
+      <div id="gallery" class="gallery"></div>
+    </section>
+
+    <!-- Review Queue: digits that need a human decision; each leaves the queue once decided -->
+    <section class="panel">
+      <div class="row-between">
+        <div>
+          <h2>Review Queue</h2>
+          <div class="muted">Digits that need a human decision. Each one leaves the queue once you keep or relabel it. Rejected ones you leave stay stored but out of the dataset.</div>
+        </div>
+        <div class="muted" id="rqTally"></div>
+      </div>
+      <div class="filters">
+        <button type="button" class="btn btn-primary btn-sm rq-tab" data-kind="low">Low confidence (&lt;50%) <span></span></button>
+        <button type="button" class="btn btn-secondary btn-sm rq-tab" data-kind="rejected">Rejected attempts <span></span></button>
+        <button type="button" class="btn btn-secondary btn-sm rq-tab" data-kind="unchecked">Not checked <span></span></button>
+        <span style="flex:1"></span>
+        <button type="button" id="rqScoreBtn" class="btn btn-secondary btn-sm">Check unchecked now</button>
+        <button type="button" id="rqKeepAll" class="btn btn-secondary btn-sm">Keep all shown</button>
+      </div>
+      <div id="rqHint" class="muted" style="margin:8px 0;"></div>
+      <div id="rqGrid" class="gallery"></div>
+    </section>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

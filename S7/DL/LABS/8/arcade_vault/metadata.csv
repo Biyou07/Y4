@@ -1,0 +1,69 @@
+id,filename,label,game,detail,player_id,device,split,stroke_width,mean_intensity,active_pct,created_at
+1,p_2t3k8s_mystery_ensia_20261211_075736_b39033.png,1,mystery_ensia,Soumaya Lakehal,p_2t3k8s,mobile,train_set1,21,39.56,19.64,2026-12-11T06:57:36Z
+2,p_2t3k8s_mystery_ensia_20261211_075739_1de84b.png,9,mystery_ensia,Soumaya Lakehal,p_2t3k8s,mobile,train_set1,15,45.53,23.98,2026-12-11T06:57:39Z
+3,p_2t3k8s_mystery_ensia_20261211_075741_238552.png,2,mystery_ensia,Soumaya Lakehal,p_2t3k8s,mobile,train_set1,18,53.51,27.55,2026-12-11T06:57:41Z
+4,p_2t3k8s_mystery_ensia_20261211_075743_8688cd.png,6,mystery_ensia,Soumaya Lakehal,p_2t3k8s,mobile,train_set1,15,47.63,24.74,2026-12-11T06:57:43Z
+5,p_2t3k8s_mystery_ensia_20261211_075745_c11a8a.png,0,mystery_ensia,Soumaya Lakehal,p_2t3k8s,mobile,train_set1,18,51.16,25.26,2026-12-11T06:57:45Z
+6,p_2t3k8s_mystery_ensia_20261211_075749_88cbab.png,9,mystery_ensia,Soumaya Lakehal,p_2t3k8s,mobile,train_set1,21,57.38,30.23,2026-12-11T06:57:49Z
+7,p_2t3k8s_mystery_ensia_20261211_075752_730334.png,1,mystery_ensia,Soumaya Lakehal,p_2t3k8s,mobile,train_set1,18,33.18,17.35,2026-12-11T06:57:52Z
+8,p_2t3k8s_mystery_ensia_20261211_075755_721e9a.png,3,mystery_ensia,Soumaya Lakehal,p_2t3k8s,mobile,train_set1,18,31.71,16.84,2026-12-11T06:57:55Z
+9,p_2t3k8s_bomb_defusal_20261211_075824_3d9488.png,5,bomb_defusal,lvl_1,p_2t3k8s,mobile,train_set1,21,35.18,20.03,2026-12-11T06:58:24Z
+10,p_2t3k8s_bomb_defusal_20261211_075826_121c0c.png,0,bomb_defusal,lvl_1,p_2t3k8s,mobile,train_set1,18,44.4,23.09,2026-12-11T06:58:26Z
+11,p_2t3k8s_bomb_defusal_20261211_075828_6a0e37.png,4,bomb_defusal,lvl_1,p_2t3k8s,mobile,train_set1,15,18.32,10.97,2026-12-11T06:58:28Z
+12,p_2t3k8s_bomb_defusal_20261211_075829_094a36.png,5,bomb_defusal,lvl_1,p_2t3k8s,mobile,train_set1,18,39.98,20.54,2026-12-11T06:58:29Z
+13,p_2t3k8s_digit_drop_20261211_075905_933a30.png,9,digit_drop,w1_gold,p_2t3k8s,mobile,train_set1,18,49.82,24.74,2026-12-11T06:59:05Z
+14,p_2t3k8s_digit_drop_20261211_075907_b0c6c9.png,1,digit_drop,w1_normal,p_2t3k8s,mobile,train_set1,15,28.31,15.43,2026-12-11T06:59:07Z
+15,p_2t3k8s_digit_drop_20261211_075909_7ee25e.png,9,digit_drop,w1_normal,p_2t3k8s,mobile,train_set1,18,46.49,23.72,2026-12-11T06:59:09Z
+16,p_2t3k8s_digit_drop_20261211_075911_e66672.png,5,digit_drop,w1_normal,p_2t3k8s,mobile,train_set1,21,41.31,20.92,2026-12-11T06:59:11Z
+17,p_2t3k8s_digit_drop_20261211_075914_162bc2.png,0,digit_drop,w1_normal,p_2t3k8s,mobile,train_set1,21,40.24,21.17,2026-12-11T06:59:14Z
+18,p_2t3k8s_digit_drop_20261211_075916_60194b.png,8,digit_drop,w1_gold,p_2t3k8s,mobile,train_set1,15,38.24,21.3,2026-12-11T06:59:16Z
+19,p_2t3k8s_digit_drop_20261211_075918_c941a6.png,9,digit_drop,w1_normal,p_2t3k8s,mobile,train_set1,15,50.87,26.91,2026-12-11T06:59:18Z
+20,p_2t3k8s_digit_drop_20261211_075920_f19a7e.png,0,digit_drop,w1_normal,p_2t3k8s,mobile,train_set1,21,49.4,26.4,2026-12-11T06:59:20Z
+21,p_2t3k8s_digit_drop_20261211_075922_48e7e7.png,5,digit_drop,w2_normal,p_2t3k8s,mobile,train_set1,18,46.78,23.09,2026-12-11T06:59:22Z
+22,p_2t3k8s_digit_drop_20261211_075924_c25b6e.png,3,digit_drop,w2_normal,p_2t3k8s,mobile,train_set1,21,36.97,18.49,2026-12-11T06:59:24Z
+23,p_2t3k8s_digit_drop_20261211_075926_1c1b75.png,5,digit_drop,w2_normal,p_2t3k8s,mobile,train_set1,21,43.62,21.81,2026-12-11T06:59:26Z
+24,p_2t3k8s_digit_drop_20261211_075928_628d23.png,8,digit_drop,w2_boss,p_2t3k8s,mobile,train_set1,15,38.77,21.05,2026-12-11T06:59:28Z
+25,p_2t3k8s_digit_drop_20261211_075931_39dbea.png,6,digit_drop,w2_gold,p_2t3k8s,mobile,train_set1,21,44.83,22.96,2026-12-11T06:59:31Z
+26,p_2t3k8s_digit_drop_20261211_075933_639060.png,8,digit_drop,w2_boss,p_2t3k8s,mobile,train_set1,18,39.52,20.66,2026-12-11T06:59:33Z
+27,p_2t3k8s_digit_drop_20261211_075936_536f22.png,7,digit_drop,w2_boss,p_2t3k8s,mobile,train_set1,15,31.43,16.58,2026-12-11T06:59:36Z
+28,p_2t3k8s_digit_drop_20261211_075937_db2432.png,6,digit_drop,w2_normal,p_2t3k8s,mobile,train_set1,15,30.32,16.58,2026-12-11T06:59:37Z
+29,p_2t3k8s_digit_drop_20261211_075940_e111fb.png,3,digit_drop,w2_boss,p_2t3k8s,mobile,train_set1,18,38.34,19.9,2026-12-11T06:59:40Z
+30,p_2t3k8s_digit_drop_20261211_075942_d73c0e.png,2,digit_drop,w2_gold,p_2t3k8s,mobile,train_set1,21,50.29,25.26,2026-12-11T06:59:42Z
+31,p_2t3k8s_digit_drop_20261211_075945_fa5324.png,2,digit_drop,w3_boss,p_2t3k8s,mobile,train_set1,15,18.08,10.08,2026-12-11T06:59:45Z
+32,p_2t3k8s_digit_drop_20261211_075948_c384a9.png,2,digit_drop,w3_boss,p_2t3k8s,mobile,train_set1,21,39.43,20.41,2026-12-11T06:59:48Z
+33,p_2t3k8s_digit_drop_20261211_075950_266b1e.png,6,digit_drop,w3_gold,p_2t3k8s,mobile,train_set1,18,43.57,21.94,2026-12-11T06:59:50Z
+34,p_2t3k8s_digit_drop_20261211_075952_1781f6.png,7,digit_drop,w3_boss,p_2t3k8s,mobile,train_set1,21,29.2,16.2,2026-12-11T06:59:52Z
+35,p_2t3k8s_digit_drop_20261211_075955_9cfb80.png,4,digit_drop,w3_normal,p_2t3k8s,mobile,train_set1,15,20.46,12.12,2026-12-11T06:59:55Z
+36,p_2t3k8s_digit_drop_20261211_075957_40f8ab.png,3,digit_drop,w3_boss,p_2t3k8s,mobile,train_set1,21,43.45,22.45,2026-12-11T06:59:57Z
+37,p_2t3k8s_digit_drop_20261211_075959_80dc2f.png,8,digit_drop,w3_normal,p_2t3k8s,mobile,train_set1,15,23.66,13.9,2026-12-11T06:59:59Z
+38,p_2t3k8s_digit_drop_20261211_080000_bc9307.png,4,digit_drop,w3_normal,p_2t3k8s,mobile,train_set1,15,17.96,10.71,2026-12-11T07:00:00Z
+39,p_2t3k8s_digit_drop_20261211_080003_34bca9.png,4,digit_drop,w3_normal,p_2t3k8s,mobile,train_set1,21,61.66,27.55,2026-12-11T07:00:03Z
+40,p_2t3k8s_digit_drop_20261211_080005_382a10.png,7,digit_drop,w3_boss,p_2t3k8s,mobile,train_set1,18,89.74,39.41,2026-12-11T07:00:05Z
+41,p_2t3k8s_digit_drop_20261211_080006_a68f55.png,4,digit_drop,w3_boss,p_2t3k8s,mobile,train_set1,21,90.5,40.05,2026-12-11T07:00:06Z
+42,p_2t3k8s_digit_drop_20261211_080007_69e7f4.png,7,digit_drop,w4_normal,p_2t3k8s,mobile,train_set1,21,90.55,39.67,2026-12-11T07:00:07Z
+43,p_2t3k8s_digit_drop_20261211_080008_154174.png,4,digit_drop,w4_normal,p_2t3k8s,mobile,train_set1,18,87.82,38.65,2026-12-11T07:00:08Z
+44,p_2t3k8s_digit_drop_20261211_080009_642dfa.png,2,digit_drop,w4_normal,p_2t3k8s,mobile,train_set1,21,90.67,40.18,2026-12-11T07:00:09Z
+45,p_2t3k8s_digit_drop_20261211_080010_977143.png,7,digit_drop,w4_boss,p_2t3k8s,mobile,train_set1,21,89.25,39.03,2026-12-11T07:00:09Z
+46,p_2t3k8s_digit_drop_20261211_080011_f8f63f.png,7,digit_drop,w4_normal,p_2t3k8s,mobile,train_set1,21,97.72,41.33,2026-12-11T07:00:11Z
+47,p_2t3k8s_digit_drop_20261211_080013_b7d3d0.png,4,digit_drop,w4_boss,p_2t3k8s,mobile,train_set1,21,88.7,38.39,2026-12-11T07:00:13Z
+48,p_2t3k8s_bomb_defusal_20261211_080106_d8c6cd.png,3,bomb_defusal,lvl_1,p_2t3k8s,mobile,train_set1,21,90.18,39.03,2026-12-11T07:01:06Z
+49,p_2t3k8s_bomb_defusal_20261211_080107_4ad99e.png,3,bomb_defusal,lvl_1,p_2t3k8s,mobile,train_set1,21,91.03,39.92,2026-12-11T07:01:07Z
+50,p_2t3k8s_bomb_defusal_20261211_080108_4d6a3b.png,6,bomb_defusal,lvl_1,p_2t3k8s,mobile,train_set1,18,88.8,39.29,2026-12-11T07:01:08Z
+51,p_2t3k8s_bomb_defusal_20261211_080109_42bc98.png,8,bomb_defusal,lvl_1,p_2t3k8s,mobile,train_set1,21,90.82,39.67,2026-12-11T07:01:09Z
+52,p_2t3k8s_bomb_defusal_20261211_080113_39cf4f.png,0,bomb_defusal,lvl_2,p_2t3k8s,mobile,train_set1,21,90.98,39.92,2026-12-11T07:01:13Z
+53,p_2t3k8s_bomb_defusal_20261211_080114_4517eb.png,6,bomb_defusal,lvl_2,p_2t3k8s,mobile,train_set1,21,91.24,39.8,2026-12-11T07:01:14Z
+54,p_2t3k8s_bomb_defusal_20261211_080115_90b28c.png,6,bomb_defusal,lvl_2,p_2t3k8s,mobile,train_set1,15,87.56,39.8,2026-12-11T07:01:15Z
+55,p_2t3k8s_bomb_defusal_20261211_080116_e6d5b6.png,0,bomb_defusal,lvl_2,p_2t3k8s,mobile,train_set1,18,98.42,43.11,2026-12-11T07:01:16Z
+56,p_2t3k8s_bomb_defusal_20261211_080119_aa82b8.png,6,bomb_defusal,lvl_3,p_2t3k8s,mobile,train_set1,21,15.01,7.53,2026-12-11T07:01:19Z
+57,p_2t3k8s_bomb_defusal_20261211_080120_6dd353.png,0,bomb_defusal,lvl_3,p_2t3k8s,mobile,train_set1,15,92.97,41.45,2026-12-11T07:01:20Z
+58,p_2t3k8s_bomb_defusal_20261211_080122_c57933.png,0,bomb_defusal,lvl_3,p_2t3k8s,mobile,train_set1,21,93.95,40.69,2026-12-11T07:01:22Z
+59,p_2t3k8s_mystery_ensia_20261211_080132_f35c01.png,7,mystery_ensia,Soumaya Lakehal,p_2t3k8s,mobile,train_set1,15,21.65,12.76,2026-12-11T07:01:32Z
+60,p_2t3k8s_mystery_ensia_20261211_080134_44b792.png,6,mystery_ensia,Soumaya Lakehal,p_2t3k8s,mobile,train_set1,18,34.45,19.26,2026-12-11T07:01:34Z
+61,p_2t3k8s_mystery_ensia_20261211_080155_6bbae5.png,0,mystery_ensia,Abdelmalik Bachir,p_2t3k8s,mobile,train_set1,18,42.49,22.07,2026-12-11T07:01:55Z
+62,p_2t3k8s_mystery_ensia_20261211_080157_7f9883.png,2,mystery_ensia,Abdelmalik Bachir,p_2t3k8s,mobile,train_set1,21,32.77,16.96,2026-12-11T07:01:57Z
+63,p_2t3k8s_mystery_ensia_20261211_080158_a6bbb1.png,8,mystery_ensia,Abdelmalik Bachir,p_2t3k8s,mobile,train_set1,15,39.97,20.92,2026-12-11T07:01:58Z
+64,p_2t3k8s_mystery_ensia_20261211_080203_37eac7.png,0,mystery_ensia,Karim Lounis,p_2t3k8s,mobile,train_set1,18,28.57,15.94,2026-12-11T07:02:03Z
+65,p_2t3k8s_mystery_ensia_20261211_080205_b6fc79.png,5,mystery_ensia,Karim Lounis,p_2t3k8s,mobile,train_set1,21,32.65,15.94,2026-12-11T07:02:05Z
+66,p_2t3k8s_mystery_ensia_20261211_080240_b44750.png,7,mystery_ensia,Chabane Djeddi,p_2t3k8s,mobile,train_set1,21,33.59,18.75,2026-12-11T07:02:40Z
+67,p_2t3k8s_mystery_ensia_20261211_080242_6ce905.png,5,mystery_ensia,Chabane Djeddi,p_2t3k8s,mobile,train_set1,21,30.85,15.82,2026-12-11T07:02:42Z
+68,p_2t3k8s_mystery_ensia_20261211_080244_1bf4cd.png,2,mystery_ensia,Chabane Djeddi,p_2t3k8s,mobile,train_set1,15,33.6,18.11,2026-12-11T07:02:44Z

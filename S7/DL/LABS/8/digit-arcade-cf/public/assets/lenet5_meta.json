@@ -1,0 +1,91 @@
+[
+  {
+    "name": "layers/conv2d/vars/0",
+    "shape": [
+      5,
+      5,
+      1,
+      6
+    ],
+    "offset": 0,
+    "length": 150
+  },
+  {
+    "name": "layers/conv2d/vars/1",
+    "shape": [
+      6
+    ],
+    "offset": 150,
+    "length": 6
+  },
+  {
+    "name": "layers/conv2d_1/vars/0",
+    "shape": [
+      8,
+      8,
+      6,
+      16
+    ],
+    "offset": 156,
+    "length": 6144
+  },
+  {
+    "name": "layers/conv2d_1/vars/1",
+    "shape": [
+      16
+    ],
+    "offset": 6300,
+    "length": 16
+  },
+  {
+    "name": "layers/dense/vars/0",
+    "shape": [
+      64,
+      120
+    ],
+    "offset": 6316,
+    "length": 7680
+  },
+  {
+    "name": "layers/dense/vars/1",
+    "shape": [
+      120
+    ],
+    "offset": 13996,
+    "length": 120
+  },
+  {
+    "name": "layers/dense_1/vars/0",
+    "shape": [
+      120,
+      84
+    ],
+    "offset": 14116,
+    "length": 10080
+  },
+  {
+    "name": "layers/dense_1/vars/1",
+    "shape": [
+      84
+    ],
+    "offset": 24196,
+    "length": 84
+  },
+  {
+    "name": "layers/dense_2/vars/0",
+    "shape": [
+      84,
+      10
+    ],
+    "offset": 24280,
+    "length": 840
+  },
+  {
+    "name": "layers/dense_2/vars/1",
+    "shape": [
+      10
+    ],
+    "offset": 25120,
+    "length": 10
+  }
+]

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sudoku Digit Collector — Lab 8 Dataset Builder</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-badge">0-9</div>
+      <div>
+        <h1>Sudoku Digit Collector</h1>
+        <p class="subtitle">Play Sudoku by handwriting digits &rarr; export MNIST-ready <code>0/..9/</code> datasets</p>
+      </div>
+    </div>
+
+    <div class="session-controls">
+      <label class="field">
+        <span>Writer ID</span>
+        <input id="writerId" type="text" value="writer_1" maxlength="24" />
+      </label>
+      <label class="field">
+        <span>Split</span>
+        <select id="splitSelect">
+          <option value="train_set1">Set 1 (Train/Eval)</option>
+          <option value="test_set2">Set 2 (Test)</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Mode</span>
+        <select id="modeSelect">
+          <option value="10">Deca-Sudoku 10×10 (0–9)</option>
+          <option value="9">Classic Sudoku 9×9 (1–9)</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Empty Cells</span>
+        <select id="difficultySelect">
+          <option value="30">Quick (~30 digits)</option>
+          <option value="45" selected>Balanced (~45 digits)</option>
+          <option value="58">Rich (~58 digits)</option>
+        </select>
+      </label>
+      <button id="newGameBtn" class="btn btn-primary">New Puzzle</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left: Sudoku Board + Class Balance -->
+    <section class="panel board-panel">
+      <div class="panel-header">
+        <div>
+          <h2 id="boardTitle">Deca-Sudoku 10×10 (0–9)</h2>
+          <p class="hint" id="boardSubtitle">Click any empty cell, draw the digit on the pad, and confirm your number.</p>
+        </div>
+        <div class="stats-pills">
+          <span class="pill">Progress: <strong id="progressText">0/0</strong></span>
+          <span class="pill">Mistakes: <strong id="mistakesText">0</strong></span>
+          <span class="pill pill-accent">Collected: <strong id="collectedCount">0</strong></span>
+        </div>
+      </div>
+
+      <div id="sudokuGrid" class="sudoku-grid" aria-label="Sudoku board"></div>
+
+      <div class="balance-card">
+        <div class="balance-header">
+          <span>Class Balance (staged samples)</span>
+          <button id="bonusZeroBtn" class="btn btn-small btn-secondary" title="Draw an extra verified 0 sample">
+            + Bonus 0 Draw
+          </button>
+        </div>
+        <div id="classBalanceBars" class="balance-bars"></div>
+      </div>
+    </section>
+
+    <!-- Right: Handwriting Canvas + Verification -->
+    <section class="panel draw-panel">
+      <div class="panel-header">
+        <div>
+          <h2 id="cellPrompt">Select a cell to start</h2>
+          <p class="hint" id="labelStrategyHint">
+            Label safety: draw clearly, check the 28×28 preview, then tap the digit you drew.
+          </p>
+        </div>
+      </div>
+
+      <div class="safety-bar">
+        <label class="toggle">
+          <input type="checkbox" id="guidedModeToggle" />
+          <span>Guided Target Mode (reveals solution digit)</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="keepWrongGuessToggle" checked />
+          <span>Save clean drawings from wrong guesses</span>
+        </label>
+      </div>
+
+      <div class="canvas-stage">
+        <div class="pad-wrapper">
+          <canvas id="drawCanvas" width="280" height="280"></canvas>
+          <div class="canvas-guide" aria-hidden="true"></div>
+          <div id="canvasOverlayMsg" class="canvas-overlay hidden"></div>
+        </div>
+
+        <div class="preview-column">
+          <div class="preview-box">
+            <span class="preview-label">MNIST 28×28</span>
+            <canvas id="previewCanvas" width="28" height="28"></canvas>
+            <span class="preview-sub">Auto-centered</span>
+          </div>
+
+          <label class="field stroke-field">
+            <span>Stroke</span>
+            <select id="strokeWidthSelect">
+              <option value="12">Thin (12px)</option>
+              <option value="18" selected>Medium (18px)</option>
+              <option value="24">Thick (24px)</option>
+              <option value="random">Randomize</option>
+            </select>
+          </label>
+
+          <button id="clearCanvasBtn" class="btn btn-secondary">Clear (Esc)</button>
+        </div>
+      </div>
+
+      <div class="digit-pad-section">
+        <div class="digit-pad-label" id="digitPadPrompt">
+          Tap the digit you drew to commit &amp; verify (or press keys <code>0–9</code>):
+        </div>
+        <div id="digitButtons" class="digit-buttons"></div>
+        <button id="guidedSubmitBtn" class="btn btn-primary btn-full hidden">
+          Submit Target Digit (Enter / Space)
+        </button>
+      </div>
+
+      <div class="status-banner" id="statusBanner">
+        Ready. Select any empty cell on the Sudoku grid.
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom: Visual Review & Export Gallery -->
+  <section class="panel review-panel">
+    <div class="panel-header review-header">
+      <div>
+        <h2>Review &amp; Export Dataset</h2>
+        <p class="hint">
+          Inspect every tile before saving. Click any tile's dropdown to relabel it, or &times; to discard bad strokes.
+        </p>
+      </div>
+      <div class="export-actions">
+        <select id="exportFormatSelect" class="compact-select" title="Choose image resolution to export">
+          <option value="both">Export 28×28 MNIST + 280×280 Raw</option>
+          <option value="mnist28">Export 28×28 MNIST only</option>
+          <option value="raw280">Export 280×280 Raw only</option>
+        </select>
+        <button id="exportServerBtn" class="btn btn-primary">Save to Dataset Folder</button>
+        <button id="exportZipBtn" class="btn btn-secondary">Download .ZIP</button>
+        <button id="clearSessionBtn" class="btn btn-danger-outline">Clear Staged</button>
+      </div>
+    </div>
+
+    <div id="filterTabs" class="filter-tabs"></div>
+    <div id="reviewGallery" class="review-gallery">
+      <div class="empty-gallery">No digits collected yet. Solve cells above to populate your dataset!</div>
+    </div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
