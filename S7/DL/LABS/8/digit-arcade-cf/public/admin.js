@@ -182,6 +182,7 @@
 
   function renderSummary(data) {
     const total = data.total || 0;
+    summaryTotal = total;
     const train = data.by_split?.train_set1 || 0;
     const test = data.by_split?.test_set2 || 0;
     const bm = data.balance_metrics || {};
@@ -598,6 +599,7 @@
   const GAL_PAGE = 120;
   let galShown = 0;
   let galTotal = 0;
+  let summaryTotal = 0;
   let galLoading = false;
   let galDone = false;
   let galToken = 0; // bumps when filters change, so a slow old page can't append to the new list
@@ -614,8 +616,14 @@
     });
     if (els.confMin.value !== '') qs.set('min', String(Number(els.confMin.value) / 100));
     if (els.confMax.value !== '') qs.set('max', String(Number(els.confMax.value) / 100));
-    if (offset > 0) qs.set('count', '0');
+    // Unfiltered total = summary's accepted total, so skip the server's full-table count.
+    if (offset > 0 || galleryUnfiltered()) qs.set('count', '0');
     return qs;
+  }
+
+  function galleryUnfiltered() {
+    return [els.filterLabel, els.filterGame, els.filterSplit, els.filterPlayer].every((el) => el.value === 'all')
+      && els.confMin.value === '' && els.confMax.value === '';
   }
 
   async function loadSamples() {
@@ -639,6 +647,7 @@
     }
     if (token !== galToken) return;
     if (data.total !== null && data.total !== undefined) galTotal = data.total;
+    else if (galShown === 0) galTotal = summaryTotal;
     galDone = data.samples.length < GAL_PAGE;
     galShown += data.samples.length;
     els.galleryCount.textContent = `${galShown} of ${galTotal} matching`;

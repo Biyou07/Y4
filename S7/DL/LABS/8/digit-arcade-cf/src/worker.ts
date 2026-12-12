@@ -125,7 +125,8 @@ function shuffleInPlace<T>(arr: T[]): T[] {
 // triggers keep current (see schema.sql), so the game never scans samples or scores.
 // New-player split assignment is cached per isolate: it needs a COUNT DISTINCT over samples, but only
 // runs for a player's first save.
-const COUNTS_TTL_MS = 60_000;
+// The split ratio only steers new players toward ~80/20; a 10-minute-old count is fine and avoids a full-table scan per minute.
+const SPLIT_TTL_MS = 600_000;
 let splitPlayers: { train: number; test: number; at: number } | null = null;
 const playerSplit = new Map<string, 'train_set1' | 'test_set2'>();
 
@@ -157,6 +158,29 @@ async function getBalancedTargets(db: D1Database): Promise<{ targets: number[]; 
   return { targets: shuffleInPlace(targets), counts };
 }
 
+// Players merged in the admin data (same name on several devices; each kept the ID with the most
+// drawings). Each device still sends its old ID, so map it here and its drawings/scores keep landing on
+// the merged player (one split per writer).
+// ponytail: hard-coded list; move to a D1 table if merges become routine.
+const PLAYER_ALIASES: Record<string, string> = {
+  p_yj11uj: 'p_32l5pc',
+  p_7vn3eb: 'p_hl894r',
+  p_d9i64z: 'p_hl894r',
+  p_m2g0l0: 'p_hl894r',
+  p_o1mpr4: 'p_hl894r',
+  p_x0ug9o: 'p_hl894r',
+  p_zxhac5: 'p_3bo377',
+  p_i64w8h: 'p_oh2xao',
+  p_6t0s8s: 'p_r2a0xz',
+  p_0ge6vw: 'p_3f2ssz',
+  p_ywr4p5: 'p_etwvnm',
+  p_n8sesm: 'p_juusk0',
+  p_brwulq: 'p_w57ybb',
+  p_704rsn: 'p_w57ybb',
+  p_vpp73h: 'p_w57ybb',
+};
+const canonicalPlayer = (id: string) => PLAYER_ALIASES[id] ?? id;
+
 async function assignSplitForPlayer(db: D1Database, playerId: string): Promise<'train_set1' | 'test_set2'> {
   // Keep every contributor strictly inside one split to prevent writer data leakage
   const known = playerSplit.get(playerId);
@@ -172,7 +196,7 @@ async function assignSplitForPlayer(db: D1Database, playerId: string): Promise<'
   }
 
   // New writer: route ~20% of unique writers to Set 2 (independent test), ~80% to Set 1 (train)
-  if (!splitPlayers || Date.now() - splitPlayers.at >= COUNTS_TTL_MS) {
+  if (!splitPlayers || Date.now() - splitPlayers.at >= SPLIT_TTL_MS) {
     const { results } = await db
       .prepare('SELECT split, COUNT(DISTINCT player_id) as players FROM samples GROUP BY split')
       .all<{ split: string; players: number }>();
@@ -641,7 +665,7 @@ export default {
         const game = typeof body.game === 'string' && VALID_GAMES.has(body.game) ? body.game : 'digit_drop';
         const detail = typeof body.detail === 'string' ? body.detail.slice(0, 64) : '';
         const playerId = typeof body.player_id === 'string' && body.player_id.trim()
-          ? body.player_id.trim().slice(0, 64)
+          ? canonicalPlayer(body.player_id.trim().slice(0, 64))
           : `anon_${crypto.randomUUID().slice(0, 8)}`;
         const device = typeof body.device === 'string' ? body.device.slice(0, 32) : 'unknown';
         const strokeWidth = Number.isFinite(Number(body.stroke_width)) ? Math.round(Number(body.stroke_width)) : 18;
@@ -721,7 +745,7 @@ export default {
 
         const game = typeof body.game === 'string' && VALID_GAMES.has(body.game) ? body.game : 'digit_drop';
         const playerId = typeof body.player_id === 'string' && body.player_id.trim()
-          ? body.player_id.trim().slice(0, 64)
+          ? canonicalPlayer(body.player_id.trim().slice(0, 64))
           : '';
         if (!playerId) return jsonResponse({ error: 'Missing player_id' }, 400);
 
@@ -751,7 +775,7 @@ export default {
       // Public API: leaderboard
       if (pathname === '/api/leaderboard' && request.method === 'GET') {
         const game = url.searchParams.get('game') || 'digit_drop';
-        const playerId = url.searchParams.get('player_id') || '';
+        const playerId = canonicalPlayer(url.searchParams.get('player_id') || '');
         const lb = await getLeaderboard(env.DB, game, playerId);
         return jsonResponse(lb);
       }
