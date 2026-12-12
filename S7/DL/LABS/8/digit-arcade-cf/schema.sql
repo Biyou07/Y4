@@ -62,7 +62,8 @@ BEGIN
   UPDATE label_counts SET n = n - 1 WHERE label = OLD.label;
 END;
 CREATE TRIGGER IF NOT EXISTS trg_samples_count_upd AFTER UPDATE OF label, status ON samples
-WHEN OLD.status = 'accepted' OR NEW.status = 'accepted'
+-- Only when the sample enters/leaves the dataset or changes digit (a 'keep' on an accepted sample writes nothing).
+WHEN (OLD.status = 'accepted') != (NEW.status = 'accepted') OR (NEW.status = 'accepted' AND OLD.label != NEW.label)
 BEGIN
   UPDATE label_counts SET n = n - 1 WHERE OLD.status = 'accepted' AND label = OLD.label;
   UPDATE label_counts SET n = n + 1 WHERE NEW.status = 'accepted' AND label = NEW.label;

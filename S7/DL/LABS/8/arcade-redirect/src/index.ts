@@ -4,7 +4,8 @@
 // - /admin: plain permanent redirect.
 // - /api/version: reports a new version, so game tabs that are still open reload themselves
 //   (between games) and land on the redirect.
-// - Other /api/*: 308 to the same path on the new site.
+// - Other /api/*: forwarded to the same path on the new site (a cross-origin redirect would fail
+//   CORS for an open tab's pending drawing uploads; forwarding keeps them same-origin).
 interface Env { NEW_ORIGIN: string }
 
 export default {
@@ -15,8 +16,11 @@ export default {
     if (url.pathname === '/api/version') {
       return Response.json({ version: 'moved' }, { headers: { 'Cache-Control': 'no-store' } });
     }
-    if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin')) {
-      return Response.redirect(target, url.pathname.startsWith('/api/') ? 308 : 301);
+    if (url.pathname.startsWith('/api/')) {
+      return fetch(new Request(target, request));
+    }
+    if (url.pathname.startsWith('/admin')) {
+      return Response.redirect(target, 301);
     }
 
     const safe = (v: string) => JSON.stringify(v).replace(/</g, '\\u003c'); // no '</script>' break-out

@@ -764,14 +764,15 @@ export default {
         }
 
         if (pathname === '/api/admin/summary' && request.method === 'GET') {
-          const { results } = await env.DB.prepare(
+          // One table scan: rejected rows are only counted, not summarised.
+          const { results: all } = await env.DB.prepare(
             `SELECT id, filename, label, game, detail, player_id, device, split,
-                    stroke_width, mean_intensity, active_pct, created_at
-             FROM samples WHERE status = 'accepted' ORDER BY id ASC`,
-          ).all<SampleRow>();
+                    stroke_width, mean_intensity, active_pct, created_at, status
+             FROM samples ORDER BY id ASC`,
+          ).all<SampleRow & { status: string }>();
+          const results = all.filter((r) => r.status === 'accepted');
           const summary = buildSummary(results);
-          const rejectedRow = await env.DB.prepare("SELECT COUNT(*) AS n FROM samples WHERE status = 'rejected'")
-            .first<{ n: number }>();
+          const rejectedRow = { n: all.length - results.length };
           const leaderboard = await buildAdminLeaderboard(env.DB, summary.players);
           const nameOf = new Map(leaderboard.map((e) => [e.player_id, e.nickname]));
           const players = summary.players.map((p) => ({ ...p, nickname: nameOf.get(p.player_id) || '(no name yet)' }));
@@ -908,38 +909,37 @@ export default {
           // Counts + statistics scan the whole table, so they're only sent with the first page;
           // further scroll pages pass meta=0.
           if (url.searchParams.get('meta') === '0') return jsonResponse({ kind, samples: results });
-          const counts = await env.DB.prepare(
-            `SELECT
-               SUM(status = 'accepted' AND reviewed = 0 AND confidence < 0.5) AS low,
-               SUM(status = 'rejected' AND reviewed = 0) AS rejected,
-               SUM(reviewed = 1 AND status = 'accepted') AS kept,
-               SUM(reviewed = 1 AND status = 'rejected') AS excluded
-             FROM samples`,
-          ).first<Record<string, number | null>>();
-          const c = (k: string) => Number(counts?.[k]) || 0;
-          // Review statistics for the dataset report: play-time verdict vs. what review did to it.
-          const { results: reviewStats } = await env.DB.prepare(
+          // One scan for queue counts, review statistics and last review time (was four).
+          const { results: groups } = await env.DB.prepare(
             `SELECT original_status,
                     COUNT(*) AS total,
                     SUM(status = 'accepted' AND review_action IS NOT 'relabel') AS kept,
                     SUM(review_action = 'relabel') AS relabelled,
                     SUM(review_action IS NULL AND status = 'rejected') AS unreviewed_out,
-                    SUM(status = 'accepted') AS in_dataset
+                    SUM(status = 'accepted') AS in_dataset,
+                    SUM(status = 'accepted' AND reviewed = 0 AND confidence < 0.5) AS q_low,
+                    SUM(status = 'rejected' AND reviewed = 0) AS q_rejected,
+                    SUM(reviewed = 1 AND status = 'accepted') AS q_kept,
+                    SUM(reviewed = 1 AND status = 'rejected') AS q_excluded,
+                    MAX(reviewed_at) AS last_t
              FROM samples GROUP BY original_status ORDER BY original_status`,
-          ).all();
+          ).all<Record<string, number | string | null>>();
+          const c = (k: string) => groups.reduce((a, g) => a + (Number(g[k]) || 0), 0);
+          const reviewStats = groups.map(({ original_status, total, kept, relabelled, unreviewed_out, in_dataset }) =>
+            ({ original_status, total, kept, relabelled, unreviewed_out, in_dataset }));
+          const lastT = groups.map((g) => g.last_t as string | null).filter(Boolean).sort().pop() ?? null;
           const { results: relabelPairs } = await env.DB.prepare(
             `SELECT original_label AS from_label, label AS to_label, COUNT(*) AS n
              FROM samples WHERE review_action = 'relabel' AND label != original_label
              GROUP BY 1, 2 ORDER BY n DESC, from_label LIMIT 12`,
           ).all();
-          const last = await env.DB.prepare('SELECT MAX(reviewed_at) AS t FROM samples').first<{ t: string | null }>();
           return jsonResponse({
             kind,
-            counts: { low: c('low'), rejected: c('rejected'), kept: c('kept'), excluded: c('excluded') },
+            counts: { low: c('q_low'), rejected: c('q_rejected'), kept: c('q_kept'), excluded: c('q_excluded') },
             samples: results,
             review_stats: reviewStats,
             relabel_pairs: relabelPairs,
-            last_reviewed_at: last?.t ?? null,
+            last_reviewed_at: lastT,
           });
         }
 

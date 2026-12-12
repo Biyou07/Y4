@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ensia-digit-arcade",
-  "account_id": "6bbf0ac8c57fc7bd26cd4bfdcbfcd974",
+  "account_id": "625b3f3c1d0a42be1e41230718ffc902",
   "main": "src/worker.ts",
   "compatibility_date": "2026-12-11",
   "compatibility_flags": ["nodejs_compat"],
@@ -26,7 +26,7 @@
     {
       "binding": "DB",
       "database_name": "ensia-arcade-db",
-      "database_id": "5c6f6c17-59de-4552-981d-a5b18549bd3f"
+      "database_id": "70b78714-1d78-4737-a855-27e30ead7c5e"
     }
   ]
 }

@@ -1,10 +1,10 @@
 {
-  // Replaces the old game Worker on the old address and sends everyone to the new platform.
-  // Same name + account as the old Worker, so deploying this takes over the old workers.dev URL.
-  // No D1 binding: the redirect never touches a database, so it can't hit a usage limit.
+  // The ensia account's address now forwards to the arcade on the original (belhimer) account.
+  // Same name + account as the ensia game Worker, so deploying this takes over its workers.dev URL.
+  // No D1 binding: the redirect never touches a database.
   "name": "ensia-digit-arcade",
-  "account_id": "625b3f3c1d0a42be1e41230718ffc902",
+  "account_id": "6bbf0ac8c57fc7bd26cd4bfdcbfcd974",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-11",
-  "vars": { "NEW_ORIGIN": "https://ensia-digit-arcade.ensia-digit-arcade-cf.workers.dev" }
+  "vars": { "NEW_ORIGIN": "https://ensia-digit-arcade.belhimer-ayoub1608.workers.dev" }
 }
